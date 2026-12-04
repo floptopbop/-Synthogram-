@@ -1,676 +1,1956 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>PHOTOGRAMMETRIC // GPU_SHADER_CORE_V6</title>
-  <style>
-@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{width:100%;height:100dvh;overflow:hidden;background:#010103;color:#d6c8a8;font-family:'Share Tech Mono',monospace;overscroll-behavior:none}
-#app{width:100%;height:100%;position:relative;overflow:hidden}
-#glCanvas{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:0;cursor:grab}
-#glCanvas:active{cursor:grabbing}
-
-/* start */
-#start-screen{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#010103;gap:18px}
-#start-screen p{font-size:11px;color:#2a3a2e;letter-spacing:0.2em;text-align:center;line-height:2.4}
-#start-screen p span{color:#00cc88}
-#start-btn{border:1.5px solid #00ffaa;background:transparent;color:#00ffaa;font-family:inherit;font-size:12px;letter-spacing:0.2em;padding:12px 32px;cursor:pointer;transition:0.1s linear}
-#start-btn:active{background:#00ffaa;color:#010103}
-
-/* fps */
-#fps{position:absolute;top:12px;right:16px;font-size:10px;color:#005540;letter-spacing:0.1em;z-index:12;pointer-events:none;background:rgba(0,0,0,0.5);padding:2px 8px;border-radius:20px}
-
-/* sheet */
-#bottom-sheet{position:absolute;bottom:0;left:0;width:100%;z-index:25;transform:translateY(calc(100% - 48px - env(safe-area-inset-bottom,0px)));transition:transform 0.32s cubic-bezier(0.2,0.9,0.4,1.1)}
-#bottom-sheet.open{transform:translateY(0)}
-#pull-tab{width:80px;height:28px;margin:0 auto;background:#0a120e;border:1px solid #0d3326;border-bottom:none;border-radius:12px 12px 0 0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:bold;color:#1a5240;letter-spacing:0.2em;cursor:pointer;transition:0.1s}
-#pull-tab:active{background:#0d2a1e;color:#00ffaa}
-
-#controls{background:rgba(2,8,5,0.97);backdrop-filter:blur(10px);border-top:1px solid #0d3326;padding:18px 20px 12px;display:grid;grid-template-columns:1fr 1fr;gap:16px 24px;max-height:40vh;overflow-y:auto;overscroll-behavior:contain}
-#controls::-webkit-scrollbar{width:3px}
-#controls::-webkit-scrollbar-thumb{background:#0d3326;border-radius:2px}
-
-.sl{grid-column:1/-1;font-size:9px;color:#1a5240;letter-spacing:0.15em;padding-top:6px;border-top:1px solid #0a1e16;margin-bottom:-4px}
-.sl:first-child{border-top:none;padding-top:0}
-.param{display:flex;flex-direction:column;gap:5px}
-.param.full{grid-column:1/-1}
-.ph{display:flex;justify-content:space-between;align-items:baseline}
-.pl{font-size:9px;color:#00cc88;letter-spacing:0.12em;text-transform:uppercase}
-.pv{font-size:11px;color:#00ffaa;font-weight:bold}
-
-input[type=range]{-webkit-appearance:none;width:100%;height:2px;background:#0a2018;border-radius:2px;outline:none;cursor:pointer}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#00ffaa;border:none;cursor:pointer;box-shadow:0 0 6px rgba(0,255,170,0.4)}
-input[type=range]:active::-webkit-slider-thumb{background:#80ffcc;transform:scale(1.2)}
-input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#00ffaa;border:none;cursor:pointer}
-
-.trow{display:flex;gap:4px;grid-column:1/-1}
-.tbtn{flex:1;padding:7px 0;background:#0a120e;color:#1a5240;border:1px solid #0d3326;font-family:inherit;font-size:9px;letter-spacing:0.1em;cursor:pointer;transition:0.08s;text-transform:uppercase}
-.tbtn.on{background:#0d2a1e;color:#00ffaa;border-color:#00ffaa}
-.tbtn:active{background:#0d2a1e}
-
-#btn-row{display:flex;background:rgba(2,8,5,0.97);backdrop-filter:blur(10px);border-top:1px solid #0a1e16;padding-bottom:env(safe-area-inset-bottom,0px)}
-.btn{flex:1;border:none;border-right:1px solid #0a1e16;background:transparent;color:#1a5240;padding:16px 0;font-size:10px;font-family:inherit;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;transition:0.05s}
-.btn:last-child{border-right:none}
-.btn:active,.btn.on{background:#0a1e16;color:#00ffaa}
-.btn.on{border-bottom:2px solid #00ffaa}
-
-#video-hidden{display:none}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>IMAGE SONG</title>
+<style>
+:root{--bg:#0b0a0e;--pn:#141218;--p2:#1c1a21;--bd:#2a2731;--tx:#a9a3b3;--br:#e6e1d8;--dm:#6f6979;--ac:#d4a574;--glow:transparent;--glowEdge:transparent;--glowFill:transparent}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--tx);font:11px/1.35 -apple-system,"SF Pro Text",system-ui,sans-serif;-webkit-text-size-adjust:100%;overflow:hidden}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#hdr{flex:0 0 32px;display:flex;align-items:center;gap:5px;padding:0 8px;background:radial-gradient(120% 160% at 50% -40%,var(--glow),transparent 70%),linear-gradient(var(--glowFill),var(--glowFill)),var(--pn);border-bottom:1px solid var(--bd);transition:background .5s}
+#hdr h1{font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--br);white-space:nowrap}
+#hdr .deco{font-size:11px;color:var(--dm);margin-right:auto}
+.b{display:inline-flex;align-items:center;justify-content:center;height:22px;padding:0 9px;border:1px solid var(--bd);border-radius:4px;background:var(--p2);color:var(--br);font:inherit;font-size:11px;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.b:active{background:#2a2633}
+.b.pri{border-color:#6b5740;color:var(--ac)}
+.b.on{border-color:var(--ac);color:var(--ac);background:#2a2230}
+.b.rec{border-color:#b0574a;color:#e89a8c}
+.b input{display:none}
+#stage{flex:1 1 auto;min-height:0;position:relative;background:#060507;overflow:hidden;touch-action:none}
+#stage canvas{position:absolute;left:0;top:0}
+#spec{flex:0 0 auto;position:relative;height:17vh;min-height:64px;max-height:150px;background:#000;border-top:1px solid var(--bd)}
+#spec canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+#speclab{position:absolute;left:6px;top:2px;right:6px;font:9px ui-monospace,Menlo,monospace;color:rgba(230,225,216,.55);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud{flex:0 0 20px;line-height:20px;padding:0 8px;background:linear-gradient(var(--glowFill),var(--glowFill)),var(--pn);border-top:1px solid var(--bd);font:10px/20px ui-monospace,Menlo,monospace;color:var(--ac);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#deck{flex:0 0 auto;display:flex;flex-direction:column;background:radial-gradient(130% 60% at 50% 120%,var(--glow),transparent 60%),linear-gradient(var(--glowFill),var(--glowFill)),var(--pn);border-top:1px solid var(--bd);transition:background .5s}
+#spec,#deck,#hud{box-shadow:0 0 14px var(--glowEdge);transition:box-shadow .5s}
+#spec{z-index:1}
+#tabs{flex:0 0 26px;display:flex}
+.tb{flex:1;text-align:center;line-height:24px;border-bottom:2px solid transparent;color:var(--dm);font-size:11px;cursor:pointer}
+.vx select{width:100%;height:24px;background:#16141b;color:var(--tx);border:1px solid #2e2b35;border-radius:5px;font:11px inherit;padding:0 4px}
+.vx{border-left:2px solid var(--c);margin:0 0 4px 1px;padding:3px 0 6px 9px;border-bottom:1px solid #1f1d24}
+@media(max-width:420px){#hdr .deco{display:none}#hdr .b{padding:0 7px}}
+.tb.on{color:var(--ac);border-bottom-color:var(--ac)}
+.tb.fold{flex:0 0 34px;color:var(--tx)}
+#pane{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 10px 8px}
+.ln{padding:3px 0;border-bottom:1px dashed var(--bd);font-size:10.5px;color:var(--tx)}
+.ln b{color:var(--br);font-weight:500}
+.hint{font-size:10px;color:var(--dm);padding:3px 0 5px}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:3px 0 6px}
+.bar{display:flex;align-items:center;gap:5px}
+.bar span{width:50px;font-size:10px;color:var(--dm)}
+.bar .t{flex:1;height:3px;background:var(--bd);border-radius:2px;overflow:hidden}
+.bar .f{height:100%;background:var(--ac)}
+.bar b{width:24px;text-align:right;font:10px ui-monospace,Menlo,monospace;color:var(--br);font-weight:400}
+.vr{display:grid;grid-template-columns:1fr 44px 34%;align-items:center;gap:8px;padding:3px 0;border-bottom:1px solid #1f1d24}
+.vr .nm{display:flex;flex-direction:column;border-left:3px solid var(--c);padding-left:6px}
+.vr .nm b{color:var(--br);font-weight:500;font-size:11px}
+.vr .nm small{color:var(--dm);font-size:9.5px}
+.vr .b{height:20px;padding:0 4px;font-size:10px}
+.c{padding:2px 0}
+.c .l{display:flex;justify-content:space-between;font-size:10px;color:var(--dm);height:15px}
+.c .l i{font-style:normal;color:var(--br);font-family:ui-monospace,Menlo,monospace}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}
+.seg{display:flex;gap:4px;padding:3px 0 5px;flex-wrap:wrap}
+.seg .b{flex:1}
+h3{font-size:10px;font-weight:500;letter-spacing:.06em;color:var(--ac);padding:6px 0 2px}
+input[type=range]{display:block;width:100%;height:20px;background:transparent;-webkit-appearance:none;appearance:none;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:#3a3544;border-radius:1px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-5.5px;border-radius:50%;background:var(--ac);border:0}
+#snapOv{position:fixed;inset:0;background:rgba(8,7,10,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:20;color:var(--dm);font-size:10px}
+#snapOv img{max-width:94%;max-height:84%;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+</style>
 </head>
 <body>
 <div id="app">
-  <canvas id="glCanvas"></canvas>
-
-  <div id="start-screen">
-    <p><span>GPU_SHADER_CORE_V6</span><br>
-    SOBEL · QU8BIT · TEMPORAL<br>
-    256 × 256 · LIVE PIPELINE</p>
-    <button id="start-btn">▶ INIT OPTICAL PIPELINE</button>
+  <div id="hdr">
+    <h1>IMAGE SONG</h1><span class="deco">画音</span>
+    <label class="b">Image<input type="file" id="file" accept="image/*"></label>
+    <button class="b" id="sfb">SF2</button>
+    <button class="b pri" id="play">▶ Play</button>
+    <input type="file" id="sf" style="display:none">
+    <button class="b" id="rec">● Rec</button>
+    <button class="b" id="snap">Snap</button>
   </div>
-
-  <span id="fps">– fps</span>
-
-  <div id="bottom-sheet">
-    <div id="pull-tab">▴ UI</div>
-    <div id="controls">
-
-      <div class="sl">◄ DEPTH FIELD ►</div>
-      <div class="param">
-        <div class="ph"><span class="pl">Z-DEPTH</span><span class="pv" id="v-depth">20.0</span></div>
-        <input type="range" id="s-depth" min="0" max="60" step="0.5" value="20">
-      </div>
-      <div class="param">
-        <div class="ph"><span class="pl">PT SIZE</span><span class="pv" id="v-size">3.0</span></div>
-        <input type="range" id="s-size" min="1" max="10" step="0.5" value="3">
-      </div>
-
-      <div class="sl">◄ QU8BIT QUANTIZE ►</div>
-      <div class="param">
-        <div class="ph"><span class="pl">BANDS</span><span class="pv" id="v-bands">7</span></div>
-        <input type="range" id="s-bands" min="2" max="16" step="1" value="7">
-      </div>
-      <div class="param">
-        <div class="ph"><span class="pl">SNAP DEPTH</span><span class="pv" id="v-snap">1.0</span></div>
-        <input type="range" id="s-snap" min="0" max="1" step="0.05" value="1">
-      </div>
-
-      <div class="sl">◄ SOBEL EDGE ►</div>
-      <div class="param">
-        <div class="ph"><span class="pl">THRESHOLD</span><span class="pv" id="v-eth">0.15</span></div>
-        <input type="range" id="s-eth" min="0.01" max="0.8" step="0.01" value="0.15">
-      </div>
-      <div class="param">
-        <div class="ph"><span class="pl">BOOST</span><span class="pv" id="v-ebo">3.0</span></div>
-        <input type="range" id="s-ebo" min="0.5" max="8" step="0.1" value="3.0">
-      </div>
-
-      <div class="sl">◄ TEMPORAL ►</div>
-      <div class="param">
-        <div class="ph"><span class="pl">DECAY</span><span class="pv" id="v-decay">0.92</span></div>
-        <input type="range" id="s-decay" min="0.5" max="0.99" step="0.005" value="0.92">
-      </div>
-      <div class="param">
-        <div class="ph"><span class="pl">TRAIL MIX</span><span class="pv" id="v-tmix">0.55</span></div>
-        <input type="range" id="s-tmix" min="0" max="1" step="0.02" value="0.55">
-      </div>
-
-      <div class="sl">◄ LAYER FLAGS ►</div>
-      <div class="trow">
-        <button class="tbtn on" id="t-sobel"    onclick="tog('sobel')">SOBEL</button>
-        <button class="tbtn on" id="t-qu8bit"   onclick="tog('qu8bit')">QU8BIT</button>
-        <button class="tbtn on" id="t-temporal" onclick="tog('temporal')">ACCUM</button>
-      </div>
-
-      <div class="sl">◄ COLOR MODE ►</div>
-      <div class="trow">
-        <button class="tbtn on" id="c-0" onclick="setCol(0)">TRUE</button>
-        <button class="tbtn"    id="c-1" onclick="setCol(1)">THERMAL</button>
-        <button class="tbtn"    id="c-2" onclick="setCol(2)">CHROMA</button>
-        <button class="tbtn"    id="c-3" onclick="setCol(3)">EDGE°</button>
-      </div>
-
-      <div class="sl">◄ CAMERA ►</div>
-      <div class="trow">
-        <button class="tbtn" onclick="flipCam()">FLIP CAM</button>
-        <button class="tbtn" onclick="resetView()">RESET VIEW</button>
-      </div>
-
-    </div>
-    <div id="btn-row">
-      <button class="btn" id="btn-freeze" onclick="toggleFreeze()">FREEZE</button>
-      <button class="btn" id="btn-clr"    onclick="clearAccum()">CLR TRAIL</button>
-      <button class="btn"                  onclick="saveFrame()">SAVE</button>
-    </div>
-  </div>
+  <div id="stage"><canvas id="cv"></canvas><canvas id="ov"></canvas></div>
+  <div id="spec"><canvas id="scv"></canvas><div id="speclab"></div></div>
+  <div id="hud">Loading…</div>
+  <div id="deck"><div id="tabs"></div><div id="pane"></div></div>
 </div>
-<video id="video-hidden" autoplay playsinline muted></video>
-
+<div id="snapOv"><img id="snapImg" alt=""><div>Long-press the image to save · tap outside it to close</div></div>
 <script>
-// ═══════════════════════════════════════════════════════════════════
-//  VERTEX SHADER
-//  · Samples video texture at grid UV
-//  · QU8BIT: staircase-quantize luma to N bands (Qu8bit.py logic)
-//  · snap uniform blends raw vs quantized depth (0=smooth, 1=stepped)
-//  · Passes UV to fragment shader for Sobel neighborhood sampling
-// ═══════════════════════════════════════════════════════════════════
-const VS = `#version 300 es
-precision highp float;
-in vec2 a_pos;
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
+const flerp=(a,b,t)=>Math.exp(lerp(Math.log(a),Math.log(b),clamp(t)));
+function rnd(s){s=Math.imul(s^0x9e3779b9,0x85ebca6b);s^=s>>>13;s=Math.imul(s,0xc2b2ae35);s^=s>>>16;return(s>>>0)/4294967296}
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const NOTE=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const SCALES=[['Locrian',[0,1,3,5,6,8,10]],['Phrygian',[0,1,3,5,7,8,10]],['Aeolian',[0,2,3,5,7,8,10]],['Dorian',[0,2,3,5,7,9,10]],['Mixolydian',[0,2,4,5,7,9,10]],['Ionian',[0,2,4,5,7,9,11]],['Lydian',[0,2,4,6,7,9,11]],['Pentatonic major',[0,2,4,7,9]],['Pentatonic minor',[0,3,5,7,10]],['Whole tone',[0,2,4,6,8,10]],['Harmonic minor',[0,2,3,5,7,8,11]],['Hirajoshi',[0,2,3,7,8]],['In (Japanese)',[0,1,5,7,8]]];
+const HUENAME=d=>['red','orange','yellow','green','teal','blue','purple','magenta'][Math.floor(((d%360)+360+22.5)/45)%8];
+/* five voices, five lenses: each one reads the picture through its own quadtree */
+const VOICES=[
+ {id:'bass', name:'Bass', ch:'lum', lens:'brightness', role:'dark regions · saturation sets its pulse',color:'#c4a46a'},
+ {id:'pad',  name:'Pad',  ch:'sat', lens:'saturation', role:'holds the chord the colour picks',color:'#7ea3c4'},
+ {id:'lead', name:'Lead', ch:'hue', lens:'hue',        role:'colour shapes · height = pitch',color:'#c98a78'},
+ {id:'pluck',name:'Pluck',ch:'con', lens:'contrast',   role:'fine detail · brightness = chord tone',color:'#a08dc4'},
+ {id:'perc', name:'Perc', ch:'edge',lens:'edges',      role:'hard edges · height = kick/snare/hat',color:'#8fb5a8'}];
+VOICES.forEach((v,i)=>v.i=i);
+const VI=Object.fromEntries(VOICES.map(v=>[v.id,v.i]));
 
-uniform sampler2D u_video;
-uniform mat4  u_mvp;
-uniform float u_depth;
-uniform float u_ptsize;
-uniform float u_bands;
-uniform float u_snap;
-uniform int   u_qu8bit;
-out vec3  v_col;
-out float v_luma;
-out vec2  v_uv;
+/* user options: the image decides everything else */
+const OPT={dens:1,feel:1,form:'build',pic:'hidden',picLvl:.3,ghostLvl:.12,spv:'pic',sand:true,sandDrive:.55,sandDim:.12,lvl:{bass:.6,pad:.35,lead:.42,pluck:.3,perc:.6}};
+const MUTE={};
 
-float lum(vec3 c){ return dot(c, vec3(0.299, 0.587, 0.114)); }
-
-float quantize(float v, float b){
-  float step = 1.0 / (b - 1.0);
-  return round(v / step) * step;
+/* ================= READING THE IMAGE =================
+   Summed-area tables make every block statistic O(1), so five full quadtrees cost almost nothing. */
+let IMG=null,FNAME='',RAW=null,SRC=null,CORE=null,G=null,TREES=null,SONG=null;
+function rasterize(img){
+ const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,s=Math.min(1,360/Math.max(iw,ih));
+ const w=Math.max(8,Math.round(iw*s)),h=Math.max(8,Math.round(ih*s));
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
+ x.drawImage(img,0,0,w,h);SRC=c;RAW={d:x.getImageData(0,0,w,h).data,w,h};
 }
-
-void main(){
-  vec2 uv = vec2(a_pos.x * 0.5 + 0.5,
-                 1.0 - (a_pos.y * 0.5 + 0.5));
-  vec3 col = texture(u_video, uv).rgb;
-  float raw = lum(col);
-
-  float z = raw;
-  if(u_qu8bit == 1){
-    float q = quantize(raw, u_bands);
-    z = mix(raw, q, u_snap);   // snap=0 smooth, snap=1 fully stepped
+function analyze(){
+ const {d,w,h}=RAW,N=w*h,W1=w+1;
+ const L=new Float32Array(N),S=new Float32Array(N),E=new Float32Array(N),C=new Float32Array(N),HC=new Float32Array(N),HS=new Float32Array(N),HW=new Float32Array(N);
+ let sL=0,sL2=0,sS=0,sHC=0,sHS=0,sHW=0,hcnt=0;const hist=new Array(32).fill(0),hb=new Array(8).fill(0);
+ for(let i=0,p=0;i<N;i++,p+=4){
+  const r=d[p]/255,g=d[p+1]/255,b=d[p+2]/255,l=.299*r+.587*g+.114*b,mx=Math.max(r,g,b),mn=Math.min(r,g,b),df=mx-mn;
+  L[i]=l;S[i]=mx>0?df/mx:0;sL+=l;sL2+=l*l;sS+=S[i];hist[Math.min(31,l*32|0)]++;
+  if(df>0){let hh;if(mx===r)hh=((g-b)/df*60+360)%360;else if(mx===g)hh=(b-r)/df*60+120;else hh=(r-g)/df*60+240;
+   if(df>=.05){const a=hh*Math.PI/180;HC[i]=Math.cos(a)*df;HS[i]=Math.sin(a)*df;HW[i]=df;sHC+=HC[i];sHS+=HS[i];sHW+=df}
+   if(df>=.15&&mx>=.1){hb[Math.floor(hh/45)%8]++;hcnt++}}
+ }
+ let es=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,l=L[i],rx=x<w-1?L[i+1]:l,by=y<h-1?L[i+w]:l,e=Math.abs(rx-l)+Math.abs(by-l);E[i]=e;es+=e}
+ const mk=(a,sq)=>{const T=new Float64Array(W1*(h+1));for(let y=0;y<h;y++){let row=0;const o=(y+1)*W1,po=y*W1;for(let x=0;x<w;x++){const v=a[y*w+x];row+=sq?v*v:v;T[o+x+1]=T[po+x+1]+row}}return T};
+ const box=(T,x0,y0,x1,y1)=>T[y1*W1+x1]-T[y0*W1+x1]-T[y1*W1+x0]+T[y0*W1+x0];
+ const TL=mk(L),R=3;
+ for(let y=0;y<h;y++){const y0=Math.max(0,y-R),y1=Math.min(h,y+R+1);for(let x=0;x<w;x++){const x0=Math.max(0,x-R),x1=Math.min(w,x+R+1);C[y*w+x]=Math.abs(L[y*w+x]-box(TL,x0,y0,x1,y1)/((x1-x0)*(y1-y0)))}}
+ CORE={w,h,box,T:{L:TL,L2:mk(L,1),S:mk(S),S2:mk(S,1),E:mk(E),E2:mk(E,1),C:mk(C),C2:mk(C,1),HC:mk(HC),HS:mk(HS),HW:mk(HW)}};
+ const aL=sL/N,sd=Math.sqrt(Math.max(0,sL2/N-aL*aL));
+ const warm=(hb[0]+hb[1]+hb[2])/(hcnt||1),cool=(hb[4]+hb[5]+hb[6])/(hcnt||1);
+ let ent=0;for(const c of hist){const q=c/N;if(q>0)ent-=q*Math.log2(q)}
+ let hue=Math.atan2(sHS,sHC)/(2*Math.PI);hue=(hue+1)%1;
+ G={bright:aL,contrast:Math.min(1,sd/.5),sat:sS/N,edge:es/N,texture:ent/5,warm:warm+cool>0?warm/(warm+cool):.5,
+    colorful:sHW/N,hue,hueStr:sHW>0?Math.hypot(sHC,sHS)/sHW:0,w,h};
+}
+const CHT={lum:['L','L2'],sat:['S','S2'],edge:['E','E2'],con:['C','C2']};
+function stat(ch,x0,y0,x1,y1){
+ const T=CORE.T,bx=CORE.box,n=Math.max(1,(x1-x0)*(y1-y0)),lum=bx(T.L,x0,y0,x1,y1)/n;
+ if(ch==='hue'){
+  const wS=bx(T.HW,x0,y0,x1,y1);if(wS<1e-6)return{mean:0,sd:0,cw:0,lum,str:0};
+  const c=bx(T.HC,x0,y0,x1,y1),s=bx(T.HS,x0,y0,x1,y1),R=Math.min(1,Math.hypot(c,s)/wS);
+  return{mean:((Math.atan2(s,c)/(2*Math.PI))+1)%1,sd:Math.sqrt(-2*Math.log(Math.max(.01,R)))/(2*Math.PI),cw:wS/n,lum,str:R};
+ }
+ const [a,a2]=CHT[ch],m=bx(T[a],x0,y0,x1,y1)/n,v=bx(T[a2],x0,y0,x1,y1)/n-m*m;
+ return{mean:m,sd:Math.sqrt(Math.max(0,v)),cw:0,lum};
+}
+/* each lens splits only where ITS channel varies: busy colour = many lead blocks, busy edges = many drum blocks */
+const TH={lum:.08,sat:.045,hue:.06,con:.03,edge:.05},GN={lum:2,sat:1.8,hue:2.2,con:6,edge:3.5};
+function buildTree(ch){
+ const nodes=[],A0=CORE.w*CORE.h;
+ (function sp(x0,y0,x1,y1,dp,pm){
+  const st=stat(ch,x0,y0,x1,y1);let rel=0;
+  if(pm!=null){rel=st.mean-pm;if(ch==='hue')rel=((rel+1.5)%1)-.5}
+  const area=Math.sqrt((x1-x0)*(y1-y0)/A0);
+  const imp=clamp(.45*clamp(Math.abs(rel)*4)+.35*clamp(ch==='edge'?st.mean*GN.edge:st.sd*GN[ch])+.2*area);
+  const n={i:nodes.length,x0,y0,x1,y1,depth:dp,mean:st.mean,sd:st.sd,cw:st.cw,lum:st.lum,rel,imp,leaf:true};
+  nodes.push(n);
+  if(dp<7&&(x1-x0>5||y1-y0>5)&&x1-x0>=2&&y1-y0>=2&&st.sd>TH[ch]){
+   n.leaf=false;const mx=(x0+x1)>>1,my=(y0+y1)>>1;
+   sp(x0,y0,mx,my,dp+1,st.mean);sp(mx,y0,x1,my,dp+1,st.mean);sp(x0,my,mx,y1,dp+1,st.mean);sp(mx,my,x1,y1,dp+1,st.mean);
   }
+ })(0,0,CORE.w,CORE.h,0,null);
+ return{ch,nodes};
+}
+function buildTrees(){TREES={};for(const V of VOICES)TREES[V.ch]=buildTree(V.ch)}
 
-  gl_Position  = u_mvp * vec4(a_pos * 30.0, (z - 0.5) * u_depth, 1.0);
-  gl_PointSize = u_ptsize * (500.0 / max(0.1, gl_Position.w));
-
-  v_col  = col;
-  v_luma = z;
-  v_uv   = uv;
-}`;
-
-// ═══════════════════════════════════════════════════════════════════
-//  FRAGMENT SHADER
-//  · Circular point mask
-//  · Sobel 3×3 on video texture — full Gx/Gy matching Ultcolirascii kernel
-//    - edge mag > threshold → colorize / boost
-//    - EDGE° mode: angle → hue (direction-coded like the glyph system)
-//  · Temporal: samples accumulation texture (2D canvas ping-pong),
-//    blends prev*decay with current → trails moving geometry,
-//    static structure solidifies
-//  · Color modes: TRUE / THERMAL / CHROMA / EDGE°
-// ═══════════════════════════════════════════════════════════════════
-const FS = `#version 300 es
-precision highp float;
-
-in vec3  v_col;
-in float v_luma;
-in vec2  v_uv;
-
-uniform sampler2D u_video;
-uniform sampler2D u_accum;   // temporal accumulation canvas
-uniform vec2  u_texel;       // 1/videoW, 1/videoH
-uniform vec2  u_res;         // canvas resolution
-uniform float u_eth;         // sobel threshold
-uniform float u_ebo;         // sobel boost
-uniform float u_decay;       // temporal decay
-uniform float u_tmix;        // trail blend weight
-uniform int   u_colorMode;
-uniform int   u_sobel;
-uniform int   u_temporal;
-
-out vec4 fragColor;
-
-// ── circular mask ──
-float circ(){
-  vec2 d = gl_PointCoord - 0.5;
-  float r2 = dot(d, d);
-  if(r2 > 0.25) discard;
-  return 1.0 - smoothstep(0.18, 0.25, r2);
+/* ================= WHAT THE IMAGE DECIDES =================
+   Absolute values set the character (a dark picture sounds dark, a calm one stays sparse);
+   the trees only add the detail inside it. Every decision keeps its reason for the Reading tab. */
+let SCAN='xr';
+function span(n){const w=CORE.w,h=CORE.h;switch(SCAN){case'xl':return[1-n.x1/w,1-n.x0/w];case'yd':return[n.y0/h,n.y1/h];case'yu':return[1-n.y1/h,1-n.y0/h]}return[n.x0/w,n.x1/w]}
+function cross(n){const w=CORE.w,h=CORE.h;return(SCAN==='xr'||SCAN==='xl')?1-(n.y0+n.y1)/2/h:(n.x0+n.x1)/2/w}   /* top = high for left/right reads */
+function slotBox(a,b){const w=CORE.w,h=CORE.h,X=f=>Math.round(clamp(f)*w),Y=f=>Math.round(clamp(f)*h);
+ switch(SCAN){case'xl':return[X(1-b),0,Math.max(X(1-b)+1,X(1-a)),h];case'yd':return[0,Y(a),w,Math.max(Y(a)+1,Y(b))];case'yu':return[0,Y(1-b),w,Math.max(Y(1-b)+1,Y(1-a))]}
+ return[X(a),0,Math.max(X(a)+1,X(b)),h]}
+function profileOf(a,b){const[x0,y0,x1,y1]=slotBox(a,b),l=stat('lum',x0,y0,x1,y1),s=stat('sat',x0,y0,x1,y1),e=stat('edge',x0,y0,x1,y1),c=stat('con',x0,y0,x1,y1),hu=stat('hue',x0,y0,x1,y1);
+ return{lum:l.mean,lsd:l.sd,sat:s.mean,edge:e.mean,con:c.mean,hue:hu.mean,hueStr:hu.str*clamp(hu.cw*6)}}
+const LOG=[];
+function decide(){
+ const g=G,log=LOG;log.length=0;
+ const seed=(Math.round(g.bright*1e5)^Math.round(g.edge*1e6)^Math.round(g.sat*3e5)^(CORE.w*7919+CORE.h))|0;
+ let root;
+ if(g.hueStr>.06&&g.colorful>.03){const idx=Math.round(g.hue*12)%12;root=(idx*7)%12;log.push(`Mostly <b>${HUENAME(g.hue*360)}</b> (${Math.round(g.hue*360)}°) → key of <b>${NOTE[root]}</b> · the colour wheel walked as a circle of fifths`)}
+ else{root=(Math.round(g.bright*11)*7)%12;log.push(`Almost no colour → key from brightness: <b>${NOTE[root]}</b>`)}
+ const bright=clamp((g.bright-.2)/.6),harsh=clamp(.5*g.contrast+.5*clamp(g.edge*8));
+ let mode=Math.round(clamp(.6*bright+.4*g.warm)*6),why=`brightness ${Math.round(g.bright*100)}%, warmth ${Math.round(g.warm*100)}%`;
+ if(g.colorful<.03&&g.contrast<.35){mode=bright>.5?7:8;why='grey and soft'}
+ else if(harsh>.62){mode=[1,10,11,12][(seed>>>3)%4];why=`harsh (${Math.round(harsh*100)}%)`}
+ log.push(`${why[0].toUpperCase()+why.slice(1)} → <b>${SCALES[mode][0]}</b>`);
+ const bpm=Math.round(58+92*Math.pow(clamp((g.edge-.012)/.12),.85));
+ log.push(`Edge density ${(g.edge*100).toFixed(1)}% → <b>${bpm} bpm</b>`);
+ let leaves=0;for(const k of['edge','con'])for(const n of TREES[k].nodes)if(n.leaf)leaves++;
+ const busy=clamp(leaves/1800),bars=[4,4,6,8][Math.min(3,Math.floor(busy*4))],sub=g.texture>.62?4:2,bpb=4;
+ const swing=g.texture>.45?+clamp((g.texture-.45)*.9,0,.4).toFixed(2):0;
+ log.push(`Detail ${Math.round(busy*100)}% → <b>${bars} bars</b> per pass, ${sub===4?'16th':'8th'}-note grid${swing?`, swing <b>${swing}</b> (texture)`:''}`);
+ /* reading direction: the axis where the picture changes most, read so that it builds */
+ const prof=(ax)=>{const a=[];for(let k=0;k<12;k++){const[x0,y0,x1,y1]=ax==='x'?[Math.floor(k*CORE.w/12),0,Math.floor((k+1)*CORE.w/12),CORE.h]:[0,Math.floor(k*CORE.h/12),CORE.w,Math.floor((k+1)*CORE.h/12)];
+  a.push(stat('edge',x0,y0,x1,y1).mean*4+stat('con',x0,y0,x1,y1).mean*5+stat('sat',x0,y0,x1,y1).mean)}return a};
+ const vr=a=>{const m=a.reduce((s,v)=>s+v,0)/a.length;return a.reduce((s,v)=>s+(v-m)*(v-m),0)/a.length},rise=a=>(a[9]+a[10]+a[11])-(a[0]+a[1]+a[2]);
+ const px=prof('x'),py=prof('y'),useX=vr(px)*1.15>=vr(py);
+ SCAN=useX?(rise(px)>=0?'xr':'xl'):(rise(py)>=0?'yd':'yu');
+ log.push(`Reads <b>${{xr:'left → right',xl:'right → left',yd:'top → bottom',yu:'bottom → top'}[SCAN]}</b> · the picture builds most that way`);
+ const T=bars*bpb*60/bpm,NS=bars*2,SC=SCALES[mode][1],L=SC.length;
+ const slots=[];for(let k=0;k<NS;k++)slots.push(profileOf(k/NS,(k+1)/NS));
+ /* harmony: the colour under the scanline picks the chord; grey holds the last chord; no colour → brightness moves it */
+ const chords=[];let last=0,moves=0;
+ for(let k=0;k<NS;k++){
+  const p=slots[k];let dg;
+  if(p.hueStr>.08){const dh=((p.hue-g.hue+1.5)%1)-.5;dg=Math.round(dh*2*L)}
+  else if(g.colorful<.03){const dl=p.lum-g.bright;dg=dl>.07?4:dl<-.07?5:0}
+  else dg=last;
+  dg=((dg%L)+L)%L;if(k&&dg!==last)moves++;last=dg;
+  const degs=p.sat<.08&&g.colorful>.02?[dg,dg+4]:p.sat>.35?[dg,dg+2,dg+4,dg+6]:[dg,dg+2,dg+4];
+  const offs=degs.map(t=>SC[t%L]+12*Math.floor(t/L));
+  chords.push({deg:dg,offs,pcs:offs.map(o=>(root+o)%12),key:offs.join(',')});
+ }
+ log.push(`Colour under the scanline picks the chord: <b>${moves}</b> changes per pass · grey stretches hold, saturated ones add a 7th`);
+ /* timbre from the picture */
+ const lead=g.contrast>.6?'sawtooth':g.contrast>.35?'square':g.contrast>.15?'triangle':'sine';
+ const pluck=clamp(g.edge*8)>.5?'square':clamp(g.edge*8)>.25?'sawtooth':'triangle';
+ PATCH.lead.wave=lead;PATCH.pluck.wave=pluck;PATCH.pad.det=Math.round(lerp(5,24,clamp(g.sat*1.5)));PATCH.pad.atk=+lerp(1.2,.2,clamp(g.edge*8)).toFixed(2);
+ PATCH.bass.sub=+lerp(.75,.25,bright).toFixed(2);PATCH.lead.fenv=+lerp(1.4,4,g.contrast).toFixed(1);
+ log.push(`Timbre: lead <b>${lead}</b> (contrast), pluck <b>${pluck}</b> (edges), pad detune <b>${PATCH.pad.det}¢</b> (saturation), bass sub <b>${PATCH.bass.sub}</b> (darkness)`);
+ const rev=+lerp(.55,.12,g.contrast).toFixed(2),dly=+lerp(.05,.3,clamp(g.sat*1.5)).toFixed(2);
+ log.push(`Contrast → reverb <b>${rev}</b> (soft pictures get more room) · saturation → echo <b>${dly}</b>`);
+ /* feel: how uneven the picture is decides how loose the band plays */
+ const irr=clamp(.55*g.texture+.45*harsh-.1),warmD=g.warm-.5,lay=Math.abs(warmD)>.06?(warmD>0?1:-1)*(8+16*irr):0;
+ const stut=harsh>.35?.15+.4*harsh:0;
+ const fp=[];if(lay)fp.push(lay>0?'lays back (warm)':'leans ahead (cool)');if(stut)fp.push('stutters on hard edges');if(swing)fp.push('swings');
+ log.push(`Feel: ${fp.length?fp.join(', '):'<b>straight</b> — an even picture plays on the grid'}`);
+ const calm=1-clamp(.45*g.contrast+.55*clamp(g.edge*10));
+ SONG={seed,root,mode,SC,L,bpm,bars,bpb,sub,swing,T,NS,slots,chords,rev,dly,lay,stut,irr,harsh,calm,busy,used:new Map(),motif:null};
 }
 
-// ── HSV ──
-vec3 hsv(float h, float s, float v){
-  vec3 c = clamp(abs(mod(h * 6.0 + vec3(0,4,2), 6.0) - 3.0) - 1.0, 0.0, 1.0);
-  return v * mix(vec3(1.0), c, s);
+/* ================= THE CONDUCTOR =================
+   Writes one pass at a time, reading the whole picture ahead. Remembers what it used (rested next pass),
+   keeps the lead's strongest phrase and brings it back on another voice, and builds the arrangement
+   in an order the image chooses: calm pictures start on the pad, busy ones start on the drums. */
+const SECT=['Intro','Build','Full','Breakdown'];
+function section(pass){
+ const S=SONG,idx=pass<4?pass:[2,1,2,3][(pass-4)%4],all=new Set(VOICES.map(v=>v.id));
+ if(OPT.form==='all')return{name:'All in',idx:2,voices:all,recall:pass>1&&pass%3===0};
+ const kind=S.calm>.6?'calm':S.busy>.55||S.harsh>.55?'busy':'mid';
+ const plan={calm:[['pad'],['pad','bass','lead'],['pad','bass','lead','pluck','perc'],['pad','lead','pluck']],
+  busy:[['perc','bass'],['perc','bass','pluck'],['pad','bass','lead','pluck','perc'],['pad','lead','perc']],
+  mid:[['pad','bass'],['pad','bass','lead','perc'],['pad','bass','lead','pluck','perc'],['pad','lead','pluck']]}[kind];
+ return{name:SECT[idx],idx,voices:new Set(plan[idx]),recall:idx===3};
 }
-
-// ── Sobel 3×3: exact Ultcolirascii Gx/Gy kernel ──
-void sobelGrad(vec2 uv, out float mag, out float angle){
-  float k = dot(vec3(0.299,0.587,0.114), texture(u_video, uv + u_texel*vec2(-1,-1)).rgb); float tl=k;
-        k = dot(vec3(0.299,0.587,0.114), texture(u_video, uv + u_texel*vec2( 0,-1)).rgb); float tc=k;
-        k = dot(vec3(0.299,0.587,0.114), texture(u_video, uv + u_texel*vec2( 1,-1)).rgb); float tr=k;
-        k = dot(vec3(0.299,0.587,0.114), texture(u_video, uv + u_texel*vec2(-1, 0)).rgb); float ml=k;
-        k = dot(vec3(0.299,0.587,0.114), texture(u_video, uv + u_texel*vec2( 1, 0)).rgb); float mr=k;
-        k = dot(vec3(0.299,0.587,0.114), texture(u_video, uv + u_texel*vec2(-1, 1)).rgb); float bl=k;
-        k = dot(vec3(0.299,0.587,0.114), texture(u_video, uv + u_texel*vec2( 0, 1)).rgb); float bc=k;
-        k = dot(vec3(0.299,0.587,0.114), texture(u_video, uv + u_texel*vec2( 1, 1)).rgb); float br=k;
-  float gx = (tr + 2.0*mr + br) - (tl + 2.0*ml + bl);
-  float gy = (bl + 2.0*bc + br) - (tl + 2.0*tc + tr);
-  mag   = length(vec2(gx, gy)) * u_ebo;
-  angle = atan(gy, gx);  // -PI to PI
-}
-
-void main(){
-  float alpha = circ();
-
-  // ── base color ──
-  vec3 col;
-  if(u_colorMode == 1){
-    col = hsv((1.0 - v_luma) * 0.75, 1.0, 1.0);
-  } else if(u_colorMode == 2){
-    col = mix(vec3(0.0, 1.0, 0.67), vec3(1.0, 0.0, 0.5), v_luma);
-  } else {
-    col = v_col;
+function nearPc(m,pcs){let best=m,bd=99;for(let d=-6;d<=6;d++){const x=m+d;if(pcs.includes(((x%12)+12)%12)&&Math.abs(d)<bd){bd=Math.abs(d);best=x}}return best}
+function degMidi(deg,base){const S=SONG,o=Math.floor(deg/S.L),r=((deg%S.L)+S.L)%S.L;return base+S.root+S.SC[r]+12*o}
+function conduct(pass){
+ const S=SONG,T=S.T,bs=60/S.bpm,NS=S.NS,sd=T/NS,grid=bs/S.sub,sec=section(pass),ACT=sec.voices,ev=[];
+ for(const [k,u] of S.used){const v=u*.6;if(v<.05)S.used.delete(k);else S.used.set(k,v)}
+ const roll=rnd(S.seed+pass*7919+3),pa=(roll<.2?.25:.55+.45*roll)*OPT.feel;   /* ~1 pass in 5 plays nearly straight */
+ const q=t=>{const k=Math.round(t/grid);let tq=k*grid;if(k&1)tq+=S.swing*grid*.66;return t+(tq-t)*.8};
+ const dens=OPT.dens*(.45+1.1*clamp(G.edge/.1));                         /* absolute: calm pictures stay sparse */
+ const slotOf=t=>Math.min(NS-1,Math.max(0,Math.floor(t/sd)));
+ const sf=k=>clamp(.5+.6*S.slots[k].edge/(G.edge+1e-4),.4,1.6);
+ const W=(vid,n,base)=>base*(1/(1+.9*(S.used.get(vid+n.i)||0)))*(.8+.4*rnd(S.seed^(n.i*131+pass*977+vid.charCodeAt(0))));
+ const take=(vid,n)=>S.used.set(vid+n.i,(S.used.get(vid+n.i)||0)+1);
+ const panOf=n=>((n.x0+n.x1)/2/CORE.w-.5)*.7;
+ /* PAD: holds the chord the colour picked; re-strikes only when the chord changes (or every 2 bars) */
+ if(ACT.has('pad')){
+  const tr=TREES.sat.nodes.filter(n=>n.depth===2||n.depth===3);
+  let k=0;while(k<NS){
+   const c=S.chords[k];let k2=k+1;while(k2<NS&&S.chords[k2].key===c.key&&k2-k<4)k2++;
+   const p=S.slots[k],plo=40+Math.round(clamp(p.lum)*20),ms=[...new Set(c.offs.map(o=>{let m=48+S.root+o;while(m<plo)m+=12;while(m>plo+24)m-=12;return m}))].sort((a,b)=>a-b);   /* voicing follows the brightness under the scanline */
+   let nb=null,bi=-1;for(const n of tr){const s=span(n);if(s[1]>k/NS&&s[0]<k2/NS&&n.imp>bi){bi=n.imp;nb=n}}
+   ev.push({v:1,m:ms,t:k*sd,dur:(k2-k)*sd+.06,vel:clamp(.28+.6*p.sat+.12*p.lum),cut:flerp(320,4200,p.lum*1.1),pan:0,n:nb});
+   k=k2;
   }
+ }
+ /* BASS: regions darker than their surroundings. Long dark floors drone, dark islands are short;
+    saturation sets how fast it pulses (AXIOM). */
+ if(ACT.has('bass')){
+  const cand=TREES.lum.nodes.filter(n=>n.depth>=1&&n.depth<=4&&n.rel<-.012).map(n=>({n,w:W('bass',n,n.imp+.3*clamp(-n.rel*5))})).sort((a,b)=>b.w-a.w);
+  const taken=[];let cover=0;const maxN=Math.round(NS*1.5*dens);let cnt=0;
+  for(const {n} of cand){
+   if(cover>T*.92||cnt>=maxN)break;
+   const s=span(n);let t0=q(s[0]*T),len=Math.max(grid,(s[1]-s[0])*T);if(t0>=T)continue;len=Math.min(len,T-t0);
+   if(taken.some(([a,b])=>Math.min(b,t0+len)-Math.max(a,t0)>len*.4))continue;
+   taken.push([t0,t0+len]);cover+=len;take('bass',n);
+   const k=slotOf(t0),p=S.slots[k],c=S.chords[k],along=s[1]-s[0],crs=SCAN[0]==='x'?(n.y1-n.y0)/CORE.h:(n.x1-n.x0)/CORE.w,elong=along/Math.max(.01,crs);
+   const bo=cross(n)>.62?12:cross(n)<.25?-5:0;let rm=36+S.root+c.offs[0];while(rm>47)rm-=12;while(rm<31)rm+=12;rm+=bo>0?12:0;if(bo<0&&rm-12>=26)rm-=12;   /* high blocks jump up, very low ones drop */
+   const fifth=rm+7,vel=clamp(.45+.4*clamp(-n.rel*5)+.15*(1-n.lum)),cut=flerp(150,900,n.lum*1.3);
+   if(len>=2*bs&&elong>1.6){ev.push({v:0,m:[rm],t:t0,dur:len*.95,vel,cut,pan:0,n});cnt++}
+   else{
+    const iv=Math.max(grid,Math.round(lerp(2*bs,bs/2,clamp(p.sat/.45))/grid)*grid);let j=0;
+    for(let t=t0;t<t0+len-.01&&t<T;t+=iv,j++){const kk=slotOf(t),ck=S.chords[kk];let r2=36+S.root+ck.offs[0];while(r2>47)r2-=12;while(r2<31)r2+=12;r2+=bo>0?12:0;if(bo<0&&r2-12>=26)r2-=12;
+     ev.push({v:0,m:[(elong>1&&j%2)?r2+7:r2],t,dur:Math.min(iv*.9,len),vel:vel*(j?.85:1),cut,pan:0,n});cnt++}
+   }
+  }
+ }
+ /* LEAD: shapes of colour. Height in the picture is pitch; on the beat it lands on a chord tone. */
+ let leadOut=[];
+ if(ACT.has('lead')){
+  const cand=TREES.hue.nodes.filter(n=>n.depth>=2&&n.depth<=5&&n.cw>.05).map(n=>({n,w:W('lead',n,n.imp*(.5+clamp(n.cw*5)))})).sort((a,b)=>b.w-a.w);
+  const cnt=new Array(NS).fill(0),steps=new Set();
+  for(const {n,w} of cand){
+   const s=span(n);let t=q(s[0]*T);if(t>=T)continue;const k=slotOf(t);
+   if(cnt[k]>=Math.round(2*dens*sf(k)))continue;const st=Math.round(t/grid);if(steps.has(st))continue;
+   steps.add(st);cnt[k]++;take('lead',n);
+   let m=degMidi(Math.round(cross(n)*3.5*S.L),48);   /* height in the picture spans 3½ octaves */const onB=Math.abs(t/bs-Math.round(t/bs))<.08;if(onB)m=nearPc(m,S.chords[k].pcs);
+   const e={v:2,m:[m],t,dur:clamp((s[1]-s[0])*T*.7,grid*.9,bs*2),vel:clamp(.35+.35*n.imp+.3*clamp(n.cw*5)),cut:flerp(900,6500,n.lum*1.2),pan:panOf(n),n,w};
+   ev.push(e);leadOut.push(e);
+  }
+ }
+ /* PLUCK: fine high-contrast detail. Its brightness picks which chord tone. In the breakdown it replays the lead's phrase. */
+ if(ACT.has('pluck')){
+  const cand=TREES.con.nodes.filter(n=>n.depth>=4).map(n=>({n,w:W('pluck',n,n.imp)})).sort((a,b)=>b.w-a.w);
+  const cnt=new Array(NS).fill(0),steps=new Set(),bud=sec.recall?.5:1;
+  for(const {n} of cand){
+   const s=span(n);let t=q(s[0]*T);if(t>=T)continue;const k=slotOf(t);
+   if(cnt[k]>=Math.round(3*dens*sf(k)*bud))continue;const st=Math.round(t/grid);if(steps.has(st))continue;
+   steps.add(st);cnt[k]++;take('pluck',n);
+   const list=[];for(let o=0;o<3;o++)for(const off of S.chords[k].offs)list.push(60+S.root+off+12*o);   /* chord tones across 3 octaves */list.sort((a,b)=>a-b);
+   const m=list[Math.min(list.length-1,Math.floor(clamp(n.lum)*list.length))];
+   ev.push({v:3,m:[m],t,dur:grid*.85,vel:clamp(.25+.45*n.imp),cut:flerp(700,5200,n.lum),pan:panOf(n),n});
+  }
+  if(sec.recall&&S.motif&&S.motif.length>1){
+   let kb=0;for(let k=1;k<NS;k++)if(S.slots[k].edge>S.slots[kb].edge)kb=k;
+   const st=kb*sd,t0=S.motif[0].t;
+   for(const mo of S.motif){const t=st+(mo.t-t0);if(t>=T)break;ev.push({v:3,m:[mo.m+12],t,dur:Math.min(mo.dur,bs),vel:clamp(mo.vel*.9),cut:4000,pan:0,n:mo.n,rec:true})}
+  }
+ }
+ if(leadOut.length>=2)S.motif=leadOut.sort((a,b)=>b.w-a.w).slice(0,5).sort((a,b)=>a.t-b.t).map(e=>({t:e.t,m:e.m[0],dur:e.dur,vel:e.vel,n:e.n}));
+ /* PERC: edges. Low in the picture = kick, middle = snare, high = hat. Hard repeating edges stutter. */
+ if(ACT.has('perc')){
+  const cand=TREES.edge.nodes.filter(n=>n.depth>=3&&n.depth<=6&&n.mean>.05).map(n=>({n,w:W('perc',n,n.imp)})).sort((a,b)=>b.w-a.w);
+  const cnt=new Array(NS).fill(0),steps=new Set();
+  for(const {n} of cand){
+   const s=span(n);let t=q(s[0]*T);if(t>=T)continue;const k=slotOf(t);
+   if(cnt[k]>=Math.round(4*dens*sf(k)))continue;
+   const c=cross(n),kind=c<.34?'k':c<.67?'s':'h',key=kind+Math.round(t/grid);if(steps.has(key))continue;
+   steps.add(key);cnt[k]++;take('perc',n);
+   const vel=clamp(.35+.55*clamp(n.mean*4)),e={v:4,kind,t,dur:.2,vel,tp:clamp(n.lum),pan:panOf(n)*.6,n};ev.push(e);
+   if(S.stut&&kind!=='k'&&n.mean>.15&&rnd(S.seed+pass*313+n.i*7)<S.stut*pa){
+    const reps=2+Math.floor(rnd(S.seed+n.i*11+pass)*3),sp=grid/2;
+    for(let i=1;i<reps;i++)ev.push({v:4,kind,t:t+i*sp,dur:.1,vel:vel*Math.pow(.72,i),tp:e.tp,pan:e.pan,n,stut:true});
+   }
+  }
+ }
+ /* FEEL: lay back / lean ahead by voice */
+ const LAY={bass:1,pad:1.4,lead:.5,pluck:0,perc:-.35};
+ for(const e of ev){const id=VOICES[e.v].id;e.t+=(S.lay*(LAY[id]||0)*pa)/1000;e.t=((e.t%T)+T)%T}
+ ev.sort((a,b)=>a.t-b.t);
+ return{ev,sec,pass};
+}
 
-  // ── Sobel overlay ──
-  if(u_sobel == 1){
-    float mag; float angle;
-    sobelGrad(v_uv, mag, angle);
+/* ================= SOUND =================  plain Web Audio, no internet needed */
+const PATCH={
+ bass:{wave:'triangle',atk:.01,dec:.3,sus:.7,rel:.15,det:0,sub:.5,q:1,fenv:2},
+ pad:{wave:'triangle',atk:.6,dec:.6,sus:.8,rel:1.4,det:12,sub:0,q:.7,fenv:1},
+ lead:{wave:'sawtooth',atk:.01,dec:.25,sus:.5,rel:.25,det:8,sub:0,q:1,fenv:2.5},
+ pluck:{wave:'square',atk:.002,dec:.3,sus:0,rel:.12,det:6,sub:0,q:3,fenv:3}};
+let AC=null,comp,mst,rvIn,conv,dlIn,dly,fbk,dlf,picG,an,noiseBuf,plateIn=null,active=0,irKey='';const bus=[];
+function setSession(t){try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch(e){}}
+let unlockEl=null;
+function unlockIOS(){
+ if(!IOS||navigator.audioSession||unlockEl)return;
+ const sr=8000,n=800,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+ v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ unlockEl=document.createElement('audio');unlockEl.setAttribute('playsinline','');unlockEl.loop=true;unlockEl.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
+ const pr=unlockEl.play();if(pr&&pr.catch)pr.catch(()=>{unlockEl=null});
+}
+function initAudio(){
+ setSession('playback');unlockIOS();
+ if(AC){if(AC.state!=='running')AC.resume().catch(()=>{});return true}
+ const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;
+ AC=new C();
+ comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=4;comp.knee.value=12;
+ mst=AC.createGain();mst.gain.value=.85;comp.connect(mst);mst.connect(AC.destination);
+ rvIn=AC.createGain();conv=AC.createConvolver();const rvOut=AC.createGain();rvIn.connect(conv);conv.connect(rvOut);rvOut.connect(comp);
+ dlIn=AC.createGain();dly=AC.createDelay(2);fbk=AC.createGain();dlf=AC.createBiquadFilter();dlf.type='lowpass';dlf.frequency.value=3000;
+ dlIn.connect(dly);dly.connect(dlf);dlf.connect(fbk);fbk.connect(dly);fbk.gain.value=.35;dlf.connect(comp);
+ picG=AC.createGain();picG.gain.value=0;picG.connect(mst);           /* the picture layer skips the compressor so the music never pumps it */
+ an=AC.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=0;an.minDecibels=-140;an.maxDecibels=0;mst.connect(an);
+ anS=AC.createAnalyser();anS.fftSize=2048;anS.smoothingTimeConstant=.18;mst.connect(anS);   /* scope views (Alpha's settings) */
+ noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const nd=noiseBuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+ makeBuses();sandWire();recWire();applyMix();
+ if(AC.state!=='running')AC.resume().catch(()=>{});
+ return true;
+}
+function makeBuses(){
+ VOICES.forEach((V,i)=>{
+  if(bus[i])for(const k of['d','r','l'])try{bus[i][k].disconnect()}catch(e){}
+  const d=AC.createGain(),r=AC.createGain(),l=AC.createGain();d.connect(comp);r.connect(rvIn);l.connect(dlIn);bus[i]={d,r,l};
+  const va=AC.createAnalyser();va.fftSize=2048;va.smoothingTimeConstant=0;d.connect(va);VAN[i]=va;   /* this voice alone, for its XY scope */
+ });
+}
+function makeIR(){
+ const sz=SONG?lerp(1.2,3.6,SONG.calm):2.4,sr=AC.sampleRate,len=Math.floor(sz*sr),b=AC.createBuffer(2,len,sr);
+ for(let c=0;c<2;c++){const d=b.getChannelData(c);let lp=0;for(let i=0;i<len;i++){lp+=((Math.random()*2-1)-lp)*.55;d[i]=lp*Math.pow(1-i/len,2.5)}}
+ conv.buffer=b;irKey=String(sz);
+}
+function applyMix(){
+ if(!AC)return;const t=AC.currentTime;
+ VOICES.forEach((V,i)=>{const g=MUTE[V.id]?0:OPT.lvl[V.id];bus[i].d.gain.setTargetAtTime(g,t,.03);bus[i].r.gain.setTargetAtTime(g,t,.03);bus[i].l.gain.setTargetAtTime(g,t,.03)});
+ rvIn.gain.setTargetAtTime(SONG?SONG.rev:.25,t,.05);dlIn.gain.setTargetAtTime(SONG?SONG.dly:.1,t,.05);
+ if(SONG)dly.delayTime.setTargetAtTime(Math.min(1.9,.75*60/SONG.bpm),t,.05);
+ const sz=SONG?String(lerp(1.2,3.6,SONG.calm)):'2.4';if(irKey!==sz)makeIR();
+ picG.gain.setTargetAtTime(OPT.pic==='off'?0:OPT.pic==='ghost'?OPT.ghostLvl:OPT.picLvl,t,.05);
+}
+function outTo(node,pan,V,e){
+ let o=node;if(AC.createStereoPanner){const sp=AC.createStereoPanner();sp.pan.value=clamp(pan||0,-1,1);node.connect(sp);o=sp}
+ const b=bus[V.i];o.connect(b.d);
+ const rv=V.id==='pad'?1.3:V.id==='bass'?.3:1,dl=V.id==='lead'||V.id==='pluck'?1:.2;
+ const g1=AC.createGain();g1.gain.value=rv;o.connect(g1);g1.connect(b.r);
+ const g2=AC.createGain();g2.gain.value=dl;o.connect(g2);g2.connect(b.l);
+}
+function synth(V,e,t){
+ const p=PATCH[V.id],dur=Math.max(.05,e.dur),atk=p.atk,dec=Math.max(.02,p.dec),sus=Math.max(.0001,p.sus),rel=p.rel,end=t+dur;
+ const peak=e.vel*.5/Math.sqrt(e.m.length*(p.det>0?2:1)),env=AC.createGain(),ga=env.gain;let lvl;
+ ga.setValueAtTime(.0001,t);
+ if(dur<=atk){lvl=Math.max(.0001,peak*dur/atk);ga.linearRampToValueAtTime(lvl,end)}
+ else{ga.linearRampToValueAtTime(peak,t+atk);const dd=Math.min(end-t-atk,dec);lvl=Math.max(.0001,peak*Math.pow(sus,dd/dec));ga.exponentialRampToValueAtTime(lvl,t+atk+dd)}
+ ga.setValueAtTime(lvl,end);ga.setTargetAtTime(0,end,rel/3);
+ const stopT=end+rel*1.8+.05,fl=AC.createBiquadFilter();fl.type='lowpass';fl.Q.value=p.q;
+ const cut=e.cut||2000,c0=Math.min(16000,cut*p.fenv);fl.frequency.setValueAtTime(c0,t);if(p.fenv>1.001)fl.frequency.exponentialRampToValueAtTime(Math.max(40,cut),t+Math.max(.05,dec));
+ fl.connect(env);outTo(env,e.pan,V,e);
+ let first=true;
+ for(const m of e.m){
+  const fr=440*Math.pow(2,(m-69)/12);
+  for(const dc of(p.det>0?[-p.det/2,p.det/2]:[0])){const o=AC.createOscillator();o.type=p.wave;o.frequency.value=fr;o.detune.value=dc;o.connect(fl);o.start(t);o.stop(stopT);if(first){o.onended=()=>{active=Math.max(0,active-1)};first=false}}
+  if(p.sub>0){const o=AC.createOscillator(),sg=AC.createGain();o.type='sine';o.frequency.value=fr/2;sg.gain.value=p.sub;o.connect(sg);sg.connect(fl);o.start(t);o.stop(stopT)}
+ }
+ active++;
+}
+function drum(V,e,t){
+ const vel=e.vel,gn=AC.createGain(),tp=e.tp==null?.5:e.tp;
+ if(e.kind==='k'){
+  const o=AC.createOscillator(),f=55*(.9+.2*tp),d=.25;
+  o.frequency.setValueAtTime(f*3,t);o.frequency.exponentialRampToValueAtTime(f,t+.05);gn.gain.setValueAtTime(vel*.9,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(gn);outTo(gn,e.pan,V,e);o.start(t);o.stop(t+d+.05);return;
+ }
+ const src=AC.createBufferSource(),fl=AC.createBiquadFilter();src.buffer=noiseBuf;
+ if(e.kind==='h'){
+  const d=.06;fl.type='highpass';fl.frequency.value=7000*(.7+.6*tp);gn.gain.setValueAtTime(vel*.45,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);
+  src.connect(fl);fl.connect(gn);outTo(gn,e.pan,V,e);src.start(t,Math.random()*.5);src.stop(t+d+.02);
+ }else{
+  const d=.16,o=AC.createOscillator(),og=AC.createGain();
+  fl.type='bandpass';fl.Q.value=.8;fl.frequency.value=950*(.85+.3*tp);gn.gain.setValueAtTime(vel*.6,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.type='triangle';o.frequency.value=190*(.85+.3*tp);og.gain.setValueAtTime(vel*.35,t);og.gain.exponentialRampToValueAtTime(.001,t+d*.6);
+  src.connect(fl);fl.connect(gn);o.connect(og);og.connect(gn);outTo(gn,e.pan,V,e);src.start(t,Math.random()*.5);src.stop(t+d+.02);o.start(t);o.stop(t+d+.02);
+ }
+}
+const FLQ=[];let FL=[];
+function fire(e,when){
+ const V=VOICES[e.v];if(MUTE[V.id]||active>70)return;
+ const sk=sfFor(V);
+ if(sk!=null){if(V.id==='perc')sfDrum(V,e,when,sk);else sfNote(V,e,when,sk)}
+ else if(V.id==='perc')drum(V,e,when);else synth(V,e,when);
+ if(OPT.sand)shadow(V,e,when);
+ if(e.n)FLQ.push({t:when,n:e.n,c:V.color});
+}
 
-    if(u_colorMode == 3){
-      // EDGE° mode: angle → hue, non-edges go near-black
-      if(mag > u_eth){
-        float hue = (angle / (2.0 * 3.14159265)) + 0.5;
-        col = hsv(hue, 1.0, clamp(mag, 0.0, 1.0));
-      } else {
-        col = v_col * 0.06;
-      }
-    } else {
-      // Other modes: edge points get a hot accent push
-      if(mag > u_eth){
-        float t = clamp((mag - u_eth) * 2.5, 0.0, 1.0);
-        col = mix(col, vec3(0.0, 1.0, 0.67), t);
-      }
+/* ================= THE PICTURE INSIDE THE SONG =================
+   Spectro Art's encoder: image rows become sine tones (top = highest), columns become time across one pass.
+   Hidden = 18–21 kHz, near-inaudible, but the spectrogram (and a WAV of the song) shows the picture.
+   Ghost  = the same picture in the audible band, as an eerie texture under the music. */
+let PICBUF=null,PICKEY='',PICBUSY=false,PICUNIT=0;   /* PICUNIT: amplitude of a full-white pixel's tone, so the strip knows the picture's exact level */const PICSRC=[];
+function picBand(){const ny=AC.sampleRate/2;if(OPT.pic==='ghost')return{lo:220,hi:5200,log:true};const hi=Math.min(21000,ny-300);return{lo:Math.max(12000,hi-3000),hi,log:false}}
+const yieldUI=()=>new Promise(r=>setTimeout(r,0));
+async function encodePicture(){
+ const mode=OPT.pic;if(mode==='off'||!SONG||!SRC)return;
+ const key=FNAME+'|'+SONG.T+'|'+mode+'|'+AC.sampleRate;if(key===PICKEY&&PICBUF)return;
+ PICBUSY=true;const SR=AC.sampleRate,T=SONG.T,N=Math.round(T*SR),R=96,Cc=Math.min(256,Math.max(64,Math.round(T*14))),L=N/Cc,band=picBand();
+ const c=document.createElement('canvas');c.width=Cc;c.height=R;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(SRC,0,0,Cc,R);
+ const d=x.getImageData(0,0,Cc,R).data,M=new Float32Array(R*Cc);
+ for(let i=0;i<R*Cc;i++){const v=(.2126*d[4*i]+.7152*d[4*i+1]+.0722*d[4*i+2])/255;M[i]=v<=0?0:Math.pow(10,(v-1)*48/20)*Math.min(1,v/.03)}
+ const out=new Float32Array(N),Pd=new Float32Array(Cc+2);
+ for(let r=0;r<R;r++){
+  const fr=r/(R-1),f=band.log?band.hi*Math.pow(band.lo/band.hi,fr):band.hi-fr*(band.hi-band.lo),w=2*Math.PI*f/SR,k=2*Math.cos(w);
+  Pd[0]=M[r*Cc];for(let cc=0;cc<Cc;cc++)Pd[cc+1]=M[r*Cc+cc];Pd[Cc+1]=M[r*Cc+Cc-1];
+  for(let j=0;j<=Cc;j++){
+   const a0=Pd[j],a1=Pd[j+1];if(a0===0&&a1===0)continue;
+   const sS=(j-.5)*L,sE=(j+.5)*L,s=Math.max(0,Math.ceil(sS)),e=Math.min(N,Math.ceil(sE));if(e<=s)continue;
+   const slope=(a1-a0)/L;let amp=a0+(s-sS)*slope,y1=Math.sin(w*(s-1)),y2=Math.sin(w*(s-2));
+   for(let n=s;n<e;n++){const y=k*y1-y2;out[n]+=amp*y;y2=y1;y1=y;amp+=slope}
+  }
+  if((r&7)===7){hud('Writing the picture into the sound… '+Math.round(r/R*100)+'%');await yieldUI()}
+ }
+ const nf=Math.min(Math.round(.03*SR),N>>2);for(let i=0;i<nf;i++){const m=i/nf;out[i]*=m;out[N-1-i]*=m}
+ let pk=0;for(let i=0;i<N;i++){const a=Math.abs(out[i]);if(a>pk)pk=a}const sc=pk>0?1/pk:0;for(let i=0;i<N;i++)out[i]*=sc;
+ PICUNIT=sc;PICBUF=AC.createBuffer(1,N,SR);PICBUF.copyToChannel(out,0);PICKEY=key;PICBUSY=false;
+}
+function startPicture(at){
+ if(OPT.pic==='off'||!PICBUF)return;
+ const s=AC.createBufferSource();s.buffer=PICBUF;s.connect(picG);s.start(Math.max(at,AC.currentTime));PICSRC.push(s);
+ s.onended=()=>{const i=PICSRC.indexOf(s);if(i>=0)PICSRC.splice(i,1)};
+}
+function stopPicture(){for(const s of PICSRC.splice(0))try{s.stop()}catch(e){}}
+
+/* ================= PLAYBACK ================= */
+const PL={on:false,off:0,idx:0,pass:0,cur:null,next:null,tm:0};
+async function play(){
+ if(!SONG){hud('Load an image first');return}
+ if(!initAudio()){hud('Web Audio is not available here');return}
+ if(OPT.pic!=='off'){try{await encodePicture()}catch(e){PICBUSY=false}}
+ PL.pass=0;SONG.used=new Map();SONG.motif=null;PL.cur=conduct(0);PL.next=null;
+ PL.off=AC.currentTime+.12;PL.idx=0;PL.on=true;startPicture(PL.off);
+ clearInterval(PL.tm);PL.tm=setInterval(tick,25);
+ $('play').textContent='■ Stop';$('play').classList.add('on');specReset();hud();
+}
+function stop(){
+ if(!PL.on)return;PL.on=false;clearInterval(PL.tm);stopPicture();
+ if(AC){makeBuses();active=0;applyMix()}
+ $('play').textContent='▶ Play';$('play').classList.remove('on');FLQ.length=0;hud();
+}
+function tick(){
+ if(!AC||!PL.on)return;if(AC.state==='suspended')AC.resume().catch(()=>{});
+ const T=SONG.T,now=AC.currentTime,hz=now+.25;
+ if(!PL.next&&now>PL.off+T*.5)PL.next=conduct(PL.pass+1);
+ for(let guard=0;guard<4000;guard++){
+  const ev=PL.cur.ev;
+  if(PL.idx>=ev.length){
+   if(PL.off+T>hz)break;
+   PL.off+=T;PL.pass++;PL.cur=PL.next||conduct(PL.pass);PL.next=null;PL.idx=0;startPicture(PL.off);hud();continue;
+  }
+  const e=ev[PL.idx],tt=PL.off+e.t;if(tt>hz)break;
+  if(tt>=now-.05)fire(e,Math.max(tt,now));PL.idx++;
+ }
+}
+
+/* ================= SAND (watch-only) =================
+   Your plate engine, kept whole. Every note sends a silent shadow tone, octave-folded to where the plate answers best;
+   the plate never sends anything back into the music. The sand is drawn over the image and lights up only inside the
+   blocks that are sounding. */
+/* ---------- SAND PLATE (lifted from SPECTRO_ART_PLATE: same physics, plus readouts for the conductor) ---------- */
+const PLATE=(()=>{
+const MATERIALS = {
+  steel:     { E: 200e9, rho: 7850, mu: 0.29 },
+  brass:     { E: 100e9, rho: 8500, mu: 0.34 },
+  aluminium: { E: 69e9,  rho: 2700, mu: 0.33 },
+  glass:     { E: 70e9,  rho: 2500, mu: 0.225 }
+};
+const P = {
+  gate: -80, range: 50, gain: 1.2, peaks: 2, smooth: 0.6, fmin: 30, fmax: 3000,
+  shape: 'square', pitch: 'physical', material: 'steel', size: 24, thick: 1.0, mu: 0.29, f0: 60,
+  Q: 14, order: 9, aspect: 0.7, dx: 0.5, dy: 0.5,
+  count: 6000, powder: 15, launch: 0.18, bounce: 12, drift: 30, settle: 0.35, ribs: 40, grain: 2,
+  field: 0, strip: true, tone: false, toneOut: false, toneHz: 220,
+  // dual memory (NC, Dual Memory Test 02)
+  memory: true, memScale: 2, memRise: 2.2, memFall: 0.28, memNovelty: 3.2, memOnset: 0.25,
+  memCharge: 1.45, memDrain: 0.19, memOpacity: 0.78, memAlpha: 0.92,
+  sandMemory: true, ageTravel: 0.012, ageTime: 34, powderAge: false, memPalette: 'spectro', memCeil: 0.82, memCell: 2
+};
+
+const N = 96, NN = N * N, BMAX = 12, CNMAX = 8, CSMAX = 4, CRES = 512;
+let ver = 0, buildVer = 0;   /* SONIC: change counters so the host can cache what depends on the modes */
+
+/* ---- free-free bar normal functions on x∈[−1,1] (Ritz basis) ---- */
+const NS = 2001, KAP = new Float64Array(BMAX + 1), BN = new Float64Array(BMAX + 1);
+function rootBeam(m) {
+  const g = m % 2 === 0 ? k => Math.sin(k) + Math.cos(k) * Math.tanh(k)    // tan κ + tanh κ = 0
+                        : k => Math.sin(k) - Math.cos(k) * Math.tanh(k);   // tan κ − tanh κ = 0
+  const c = (2 * m - 1) * Math.PI / 4;
+  let a = c - 0.4, b = c + 0.4, ga = g(a);
+  for (let it = 0; it < 80; it++) { const mid = (a + b) / 2, gm = g(mid); if ((gm > 0) === (ga > 0)) { a = mid; ga = gm; } else b = mid; }
+  return (a + b) / 2;
+}
+function braw(m, x, d) {
+  if (m === 0) return d === 0 ? 1 : 0;
+  if (m === 1) return d === 0 ? x : d === 1 ? 1 : 0;
+  const k = KAP[m];
+  if (m % 2 === 0) {
+    const ck = Math.cos(k), chk = Math.cosh(k);
+    if (d === 0) return Math.cos(k * x) / ck + Math.cosh(k * x) / chk;
+    if (d === 1) return k * (-Math.sin(k * x) / ck + Math.sinh(k * x) / chk);
+    return k * k * (-Math.cos(k * x) / ck + Math.cosh(k * x) / chk);
+  }
+  const sk = Math.sin(k), shk = Math.sinh(k);
+  if (d === 0) return Math.sin(k * x) / sk + Math.sinh(k * x) / shk;
+  if (d === 1) return k * (Math.cos(k * x) / sk + Math.cosh(k * x) / shk);
+  return k * k * (-Math.sin(k * x) / sk + Math.sinh(k * x) / shk);
+}
+function ub(m, x, d) { return BN[m] * braw(m, x, d); }
+const IA = [], IC = [], ID = [];        // ∫u''u'', ∫u''u, ∫u'u'
+(function () {
+  const F = [], F1 = [], F2 = [], h = 2 / (NS - 1);
+  const simp = fn => { let s = fn(0) + fn(NS - 1); for (let i = 1; i < NS - 1; i++) s += (i % 2 ? 4 : 2) * fn(i); return s * h / 3; };
+  for (let m = 0; m <= BMAX; m++) {
+    if (m >= 2) KAP[m] = rootBeam(m);
+    BN[m] = 1;
+    const f = new Float64Array(NS), f1 = new Float64Array(NS), f2 = new Float64Array(NS);
+    for (let i = 0; i < NS; i++) { const x = -1 + i * h; f[i] = braw(m, x, 0); f1[i] = braw(m, x, 1); f2[i] = braw(m, x, 2); }
+    const nr = 1 / Math.sqrt(simp(i => f[i] * f[i]));
+    BN[m] = nr;
+    for (let i = 0; i < NS; i++) { f[i] *= nr; f1[i] *= nr; f2[i] *= nr; }
+    F.push(f); F1.push(f1); F2.push(f2);
+  }
+  for (let m = 0; m <= BMAX; m++) {
+    IA.push(new Float64Array(BMAX + 1)); IC.push(new Float64Array(BMAX + 1)); ID.push(new Float64Array(BMAX + 1));
+    for (let p = 0; p <= BMAX; p++) {
+      if ((m + p) % 2) continue;   // opposite parity integrals vanish
+      IA[m][p] = simp(i => F2[m][i] * F2[p][i]);
+      IC[m][p] = simp(i => F2[m][i] * F[p][i]);
+      ID[m][p] = simp(i => F1[m][i] * F1[p][i]);
     }
-  } else if(u_colorMode == 3){
-    // EDGE° with sobel off — just thermal fallback
-    col = hsv((1.0 - v_luma) * 0.75, 1.0, 1.0);
   }
+})();
+const UX = [];   // UX[p][i] = u_p at grid column/row i
+for (let p = 0; p <= BMAX; p++) {
+  const a = new Float32Array(N);
+  for (let i = 0; i < N; i++) a[i] = ub(p, 2 * (i + 0.5) / N - 1, 0);
+  UX.push(a);
+}
 
-  // ── temporal accumulation ──
-  // Reads the accumulation canvas texture (set in JS ping-pong).
-  // prev * decay blended with current at u_tmix weight.
-  // Moving things leave glowing trails; static geometry hardens.
-  if(u_temporal == 1){
-    vec2 suv = gl_FragCoord.xy / u_res;
-    vec3 prev = texture(u_accum, suv).rgb;
-    col = mix(col, prev * u_decay, u_tmix);
+/* ---- symmetric eigen solver (cyclic Jacobi) ---- */
+function jacobi(A, n) {
+  const V = new Float64Array(n * n);
+  for (let i = 0; i < n; i++) V[i * n + i] = 1;
+  for (let sweep = 0; sweep < 80; sweep++) {
+    let off = 0, dia = 0;
+    for (let p = 0; p < n; p++) { dia += A[p * n + p] * A[p * n + p]; for (let q = p + 1; q < n; q++) off += A[p * n + q] * A[p * n + q]; }
+    if (off <= 1e-24 * (dia + 1e-30)) break;
+    for (let p = 0; p < n - 1; p++) for (let q = p + 1; q < n; q++) {
+      const apq = A[p * n + q];
+      if (Math.abs(apq) < 1e-300) continue;
+      const th = (A[q * n + q] - A[p * n + p]) / (2 * apq);
+      const t = (th >= 0 ? 1 : -1) / (Math.abs(th) + Math.sqrt(th * th + 1));
+      const c = 1 / Math.sqrt(t * t + 1), s = t * c;
+      for (let k = 0; k < n; k++) { const kp = A[k * n + p], kq = A[k * n + q]; A[k * n + p] = c * kp - s * kq; A[k * n + q] = s * kp + c * kq; }
+      for (let k = 0; k < n; k++) { const pk = A[p * n + k], qk = A[q * n + k]; A[p * n + k] = c * pk - s * qk; A[q * n + k] = s * pk + c * qk; }
+      for (let k = 0; k < n; k++) { const kp = V[k * n + p], kq = V[k * n + q]; V[k * n + p] = c * kp - s * kq; V[k * n + q] = s * kp + c * kq; }
+    }
   }
-
-  fragColor = vec4(col, alpha * 0.93);
-}`;
-
-// ═══════════════════════════════════════════════════════════════════
-//  STATE
-// ═══════════════════════════════════════════════════════════════════
-const GRID = 256;
-let gl, prog, vao, videoTex, accumTex;
-
-// uniforms
-let uMvp, uVideo, uAccum, uTexel, uRes;
-let uDepth, uPtsize, uBands, uSnap;
-let uEth, uEbo, uDecay, uTmix;
-let uColorMode, uSobel, uQu8bit, uTemporal;
-
-// params
-let depthGain=20, ptSize=3, bands=7, snap=1.0;
-let eth=0.15, ebo=3.0, decay=0.92, tmix=0.55;
-let colorMode=0;
-let flags={sobel:true, qu8bit:true, temporal:true};
-
-// view
-let rotX=0.35, rotY=-0.4, zoom=60;
-let isDragging=false, lastX=0, lastY=0, pinchDist=null;
-
-// misc
-let frames=0, lastFpsTime=0;
-let frozen=false;
-let facingMode='environment', activeStream=null;
-let noiseActive=false, noiseCv, noiseCtx;
-
-// temporal: 2D canvas ping-pong — dead simple, no FBO
-// We draw the GL canvas into a 2D canvas each frame, upload as texture
-let accumCv, accumCtx;
-
-const video  = document.getElementById('video-hidden');
-const canvas = document.getElementById('glCanvas');
-const fpsEl  = document.getElementById('fps');
-
-// ═══════════════════════════════════════════════════════════════════
-//  MATRIX (column-major WebGL)
-// ═══════════════════════════════════════════════════════════════════
-function persp(fov,asp,n,f){
-  const t=1/Math.tan(fov*.5), nf=1/(n-f);
-  return new Float32Array([t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)*nf,-1, 0,0,2*f*n*nf,0]);
+  const vals = new Float64Array(n); for (let i = 0; i < n; i++) vals[i] = A[i * n + i];
+  return { vals, V };
 }
-function mul(a,b){
-  const o=new Float32Array(16);
-  for(let c=0;c<4;c++) for(let r=0;r<4;r++)
-    o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];
-  return o;
+
+/* ---- Bessel functions for the free disc ---- */
+const BT = 96, BTAU = new Float64Array(BT), BSIN = new Float64Array(BT);
+for (let m = 0; m < BT; m++) { BTAU[m] = Math.PI * (m + 0.5) / BT; BSIN[m] = Math.sin(BTAU[m]); }
+function Jx(n, x) {
+  if (n < 0) return (n % 2 ? -1 : 1) * Jx(-n, x);
+  let s = 0; for (let m = 0; m < BT; m++) s += Math.cos(n * BTAU[m] - x * BSIN[m]); return s / BT;
 }
-function mkMV(rx,ry,tz){
-  const cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry);
-  return new Float32Array([cy,sx*sy,-cx*sy,0, 0,cx,sx,0, sy,-sx*cy,cx*cy,0, 0,0,tz,1]);
-}
-// ═══════════════════════════════════════════════════════════════════
-//  SHADER UTILS
-// ═══════════════════════════════════════════════════════════════════
-function mkShader(type,src){
-  const s=gl.createShader(type);
-  gl.shaderSource(s,src); gl.compileShader(s);
-  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))
-    console.error('Shader error:',gl.getShaderInfoLog(s));
+function Ix(n, x) {
+  if (n < 0) n = -n;
+  let term = 1; for (let i = 1; i <= n; i++) term *= (x / 2) / i;
+  let s = term; const q = x * x / 4;
+  for (let m = 1; m < 300; m++) { term *= q / (m * (m + n)); s += term; if (term < s * 1e-17) break; }
   return s;
 }
-function mkProg(vs,fs){
-  const p=gl.createProgram();
-  gl.attachShader(p,mkShader(gl.VERTEX_SHADER,vs));
-  gl.attachShader(p,mkShader(gl.FRAGMENT_SHADER,fs));
-  gl.linkProgram(p);
-  if(!gl.getProgramParameter(p,gl.LINK_STATUS))
-    console.error('Link error:',gl.getProgramInfoLog(p));
-  return p;
+function freeDisc(n, k, mu) {   // edge moment and edge shear rows for J and I parts at r = 1
+  const J = Jx(n, k), Jp = n === 0 ? -Jx(1, k) : 0.5 * (Jx(n - 1, k) - Jx(n + 1, k));
+  const I = Ix(n, k), Ip = n === 0 ? Ix(1, k) : 0.5 * (Ix(n - 1, k) + Ix(n + 1, k));
+  const Jpp = -Jp / k - (1 - n * n / (k * k)) * J, Ipp = -Ip / k + (1 + n * n / (k * k)) * I;
+  const MJ = k * k * Jpp + mu * (k * Jp - n * n * J), MI = k * k * Ipp + mu * (k * Ip - n * n * I);
+  const VJ = -k * k * k * Jp - (1 - mu) * n * n * (k * Jp - J), VI = k * k * k * Ip - (1 - mu) * n * n * (k * Ip - I);
+  return { MJ, MI, VJ, VI, det: (MJ * VI - MI * VJ) / I };
 }
 
-// ═══════════════════════════════════════════════════════════════════
-//  NOISE FALLBACK
-// ═══════════════════════════════════════════════════════════════════
-function initNoise(){
-  noiseCv=document.createElement('canvas');
-  noiseCv.width=noiseCv.height=64;
-  noiseCtx=noiseCv.getContext('2d');
-  noiseActive=true;
+/* ---- modes ---- */
+let modes = [];
+function buildPlate() {
+  buildVer++; modes = [];
+  if (P.shape === 'circle') buildDisc(); else buildRitz();
+  retune(); recouple();
 }
-function pushNoise(t){
-  const id=noiseCtx.createImageData(64,64),d=id.data;
-  for(let i=0;i<d.length;i+=4){
-    const idx=i>>2,x=idx%64,y=idx>>6;
-    const v=(Math.sin(x*.25+t*.9)*Math.cos(y*.25+t*.7)+1)*127.5;
-    d[i]=d[i+1]=d[i+2]=v; d[i+3]=255;
-  }
-  noiseCtx.putImageData(id,0,0);
-  gl.activeTexture(gl.TEXTURE0);
-  gl.bindTexture(gl.TEXTURE_2D,videoTex);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,noiseCv);
-}
-
-// ═══════════════════════════════════════════════════════════════════
-//  ACCUM TEXTURE HELPERS
-// ═══════════════════════════════════════════════════════════════════
-function initAccum(){
-  // 2D canvas that mirrors the GL canvas size
-  accumCv=document.createElement('canvas');
-  accumCv.width=canvas.width; accumCv.height=canvas.height;
-  accumCtx=accumCv.getContext('2d');
-
-  // accumTex — upload blank first
-  accumTex=gl.createTexture();
-  gl.activeTexture(gl.TEXTURE1);
-  gl.bindTexture(gl.TEXTURE_2D,accumTex);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,canvas.width,canvas.height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-}
-
-function captureAccum(){
-  // Copy current GL canvas → 2D canvas → upload to accumTex
-  // This is the "previous frame" for next iteration
-  accumCtx.drawImage(canvas, 0, 0);
-  gl.activeTexture(gl.TEXTURE1);
-  gl.bindTexture(gl.TEXTURE_2D,accumTex);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,accumCv);
-}
-
-function clearAccum(){
-  if(!accumCtx) return;
-  accumCtx.clearRect(0,0,accumCv.width,accumCv.height);
-  gl.activeTexture(gl.TEXTURE1);
-  gl.bindTexture(gl.TEXTURE_2D,accumTex);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,accumCv.width,accumCv.height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
-}
-
-// ═══════════════════════════════════════════════════════════════════
-//  INIT
-// ═══════════════════════════════════════════════════════════════════
-async function init(){
-  canvas.width=window.innerWidth; canvas.height=window.innerHeight;
-  gl=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});
-  if(!gl){alert('WebGL2 required');return;}
-
-  prog=mkProg(VS,FS);
-
-  // cache uniforms
-  uMvp      =gl.getUniformLocation(prog,'u_mvp');
-  uVideo    =gl.getUniformLocation(prog,'u_video');
-  uAccum    =gl.getUniformLocation(prog,'u_accum');
-  uTexel    =gl.getUniformLocation(prog,'u_texel');
-  uRes      =gl.getUniformLocation(prog,'u_res');
-  uDepth    =gl.getUniformLocation(prog,'u_depth');
-  uPtsize   =gl.getUniformLocation(prog,'u_ptsize');
-  uBands    =gl.getUniformLocation(prog,'u_bands');
-  uSnap     =gl.getUniformLocation(prog,'u_snap');
-  uEth      =gl.getUniformLocation(prog,'u_eth');
-  uEbo      =gl.getUniformLocation(prog,'u_ebo');
-  uDecay    =gl.getUniformLocation(prog,'u_decay');
-  uTmix     =gl.getUniformLocation(prog,'u_tmix');
-  uColorMode=gl.getUniformLocation(prog,'u_colorMode');
-  uSobel    =gl.getUniformLocation(prog,'u_sobel');
-  uQu8bit   =gl.getUniformLocation(prog,'u_qu8bit');
-  uTemporal =gl.getUniformLocation(prog,'u_temporal');
-
-  // grid
-  const grid=new Float32Array(GRID*GRID*2);
-  let idx=0;
-  for(let y=0;y<GRID;y++) for(let x=0;x<GRID;x++){
-    grid[idx++]=(x/(GRID-1))*2-1;
-    grid[idx++]=(y/(GRID-1))*2-1;
-  }
-  vao=gl.createVertexArray(); gl.bindVertexArray(vao);
-  const vbo=gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
-  gl.bufferData(gl.ARRAY_BUFFER,grid,gl.STATIC_DRAW);
-  const aPos=gl.getAttribLocation(prog,'a_pos');
-  gl.enableVertexAttribArray(aPos);
-  gl.vertexAttribPointer(aPos,2,gl.FLOAT,false,0,0);
-  gl.bindVertexArray(null);
-
-  // video texture → unit 0
-  videoTex=gl.createTexture();
-  gl.activeTexture(gl.TEXTURE0);
-  gl.bindTexture(gl.TEXTURE_2D,videoTex);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-
-  // accumulation canvas + texture → unit 1
-  initAccum();
-
-  gl.enable(gl.DEPTH_TEST);
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-  gl.viewport(0,0,canvas.width,canvas.height);
-
-  // resize
-  window.addEventListener('resize',()=>{
-    canvas.width=window.innerWidth; canvas.height=window.innerHeight;
-    gl.viewport(0,0,canvas.width,canvas.height);
-    // resize accum canvas too
-    accumCv.width=canvas.width; accumCv.height=canvas.height;
-  });
-
-  // drag / rotate
-  canvas.addEventListener('mousedown',e=>{isDragging=true;lastX=e.clientX;lastY=e.clientY});
-  canvas.addEventListener('touchstart',e=>{
-    if(e.touches.length===1){isDragging=true;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY}
-  },{passive:true});
-  window.addEventListener('mousemove',e=>{
-    if(!isDragging)return;
-    rotY+=(e.clientX-lastX)*.006; rotX+=(e.clientY-lastY)*.006;
-    lastX=e.clientX; lastY=e.clientY;
-  });
-  window.addEventListener('touchmove',e=>{
-    if(e.touches.length===2){
-      const dist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,
-                            e.touches[0].clientY-e.touches[1].clientY);
-      if(pinchDist!==null) zoom=Math.max(15,Math.min(140,zoom-(dist-pinchDist)*.2));
-      pinchDist=dist; return;
+function buildRitz() {
+  const M = Math.min(BMAX, P.order | 0), M1 = M + 1, sq = P.shape === 'square';
+  const bb = sq ? 1 : P.aspect, b2 = bb * bb, b4 = b2 * b2, mu = P.mu;
+  for (let px = 0; px < 2; px++) for (let py = 0; py < 2; py++) {
+    const idx = [];
+    for (let m = 0; m <= M; m++) for (let n = 0; n <= M; n++) if (m % 2 === px && n % 2 === py) idx.push(m * M1 + n);
+    const n = idx.length, A = new Float64Array(n * n);
+    for (let a = 0; a < n; a++) {
+      const m = (idx[a] / M1) | 0, r = idx[a] % M1;
+      for (let c = 0; c < n; c++) {
+        const p = (idx[c] / M1) | 0, q = idx[c] % M1;
+        A[a * n + c] = IA[m][p] * (r === q ? 1 : 0) + (m === p ? 1 : 0) * IA[r][q] / b4
+          + mu * (IC[m][p] * IC[q][r] + IC[p][m] * IC[r][q]) / b2
+          + 2 * (1 - mu) * ID[m][p] * ID[r][q] / b2;
+      }
     }
-    if(!isDragging)return;
-    rotY+=(e.touches[0].clientX-lastX)*.006; rotX+=(e.touches[0].clientY-lastY)*.006;
-    lastX=e.touches[0].clientX; lastY=e.touches[0].clientY;
-  },{passive:true});
-  window.addEventListener('mouseup',()=>isDragging=false);
-  window.addEventListener('touchend',e=>{isDragging=false;if(e.touches.length<2)pinchDist=null});
-  window.addEventListener('wheel',e=>{zoom=Math.max(15,Math.min(140,zoom+e.deltaY*.06));},{passive:true});
+    const { vals, V } = jacobi(A, n);
+    for (let k = 0; k < n; k++) {
+      const lam = vals[k];
+      if (lam < 1e-6) continue;                       // rigid motions (u0u0, u0u1, u1u0)
+      const val = new Float32Array(n); let best = 0, bi = 0;
+      for (let a = 0; a < n; a++) { val[a] = V[a * n + k]; if (Math.abs(val[a]) > best) { best = Math.abs(val[a]); bi = a; } }
+      const m = (idx[bi] / M1) | 0, r = idx[bi] % M1;
+      let label = '(' + m + ',' + r + ')';
+      if (sq && m !== r && px === py) {
+        const pa = idx.indexOf(r * M1 + m);
+        if (pa >= 0) label += (val[pa] * val[bi] >= 0 ? '+' : '−');
+      }
+      modes.push({ kind: 'r', lam, lhat: 4 * Math.sqrt(lam), idx: Int16Array.from(idx), val, M1, label, c: 0, f: 0 });
+    }
+  }
+  modes.sort((a, b) => a.lhat - b.lhat);
+}
+function buildDisc() {
+  const mu = P.mu, nMax = Math.min(CNMAX, Math.max(2, P.order - 1)), sMax = Math.min(CSMAX, Math.max(2, Math.ceil(P.order / 3)));
+  for (let n = 0; n <= nMax; n++) {
+    let found = 0, k0 = 0.4, d0 = freeDisc(n, k0, mu).det;
+    for (let k = k0 + 0.02; k < 20 && found < sMax; k += 0.02) {
+      const d1 = freeDisc(n, k, mu).det;
+      if ((d0 > 0) !== (d1 > 0) && isFinite(d0) && isFinite(d1)) {
+        let a = k - 0.02, b = k, da = d0;
+        for (let it = 0; it < 60; it++) { const mid = (a + b) / 2, dm = freeDisc(n, mid, mu).det; if ((dm > 0) === (da > 0)) { a = mid; da = dm; } else b = mid; }
+        const kk = (a + b) / 2, fr = freeDisc(n, kk, mu), cI = -fr.MJ / fr.MI;
+        const R = new Float32Array(CRES + 1);
+        let mass = 0, rings = 0, prev = 0;
+        for (let t = 0; t <= CRES; t++) {
+          const r = t / CRES; R[t] = Jx(n, kk * r) + cI * Ix(n, kk * r);
+          mass += R[t] * R[t] * r * (t === 0 || t === CRES ? 0.5 : 1) / CRES;
+          if (t > 1 && R[t] !== 0 && (R[t] > 0) !== (prev > 0)) rings++;
+          if (R[t] !== 0) prev = R[t];
+        }
+        const nr = 1 / Math.sqrt(mass * (n === 0 ? 2 * Math.PI : Math.PI));
+        for (let t = 0; t <= CRES; t++) R[t] *= nr;
+        modes.push({ kind: 'd', n, k: kk, lhat: kk * kk, R, phi: null, label: n + ' diam ' + rings + ' ring' + (rings === 1 ? '' : 's'), c: 0, f: 0 });
+        found++;
+      }
+      d0 = d1;
+    }
+  }
+  modes.sort((a, b) => a.lhat - b.lhat);
+}
+function Rlook(R, r) { const f = r * CRES, t = f | 0; if (t >= CRES) return R[CRES]; return R[t] + (R[t + 1] - R[t]) * (f - t); }
+function retune() {
+  ver++;
+  if (P.pitch === 'physical') {
+    const mat = MATERIALS[P.material] || MATERIALS.steel, t = P.thick / 1000;
+    const L = P.shape === 'circle' ? P.size / 200 : P.size / 100;        // radius, or side
+    const c = t * Math.sqrt(mat.E / (12 * mat.rho * (1 - P.mu * P.mu)));  // √(D/ρh)
+    for (const m of modes) m.f = m.lhat * c / (2 * Math.PI * L * L);
+  } else {
+    let lmin = Infinity; for (const m of modes) if (m.lhat < lmin) lmin = m.lhat;
+    for (const m of modes) m.f = P.f0 * m.lhat / lmin;
+  }
+}
+function recouple() {
+  ver++;
+  if (P.shape === 'circle') {
+    const ddx = P.dx - 0.5, ddy = P.dy - 0.5;
+    const rd = Math.min(1, Math.sqrt(ddx * ddx + ddy * ddy) / 0.5), thd = Math.atan2(ddy, ddx);
+    for (const m of modes) {
+      m.c = Rlook(m.R, rd);
+      if (!m.phi) m.phi = new Float32Array(NN);
+      for (let j = 0; j < N; j++) {
+        const y = (j + 0.5) / N - 0.5;
+        for (let i = 0; i < N; i++) {
+          const x = (i + 0.5) / N - 0.5, r = Math.sqrt(x * x + y * y) / 0.5;
+          m.phi[j * N + i] = r > 1 ? 0 : Rlook(m.R, r) * Math.cos(m.n * (Math.atan2(y, x) - thd));
+        }
+      }
+    }
+  } else {
+    const xd = 2 * P.dx - 1, yd = 2 * P.dy - 1, ux = [], uy = [];
+    for (let p = 0; p <= BMAX; p++) { ux.push(ub(p, xd, 0)); uy.push(ub(p, yd, 0)); }
+    for (const m of modes) {
+      let c = 0;
+      for (let a = 0; a < m.idx.length; a++) { const p = (m.idx[a] / m.M1) | 0, q = m.idx[a] % m.M1; c += m.val[a] * ux[p] * uy[q]; }
+      m.c = c;
+    }
+  }
+}
+function resp(r) { const d = 1 - r * r, e = r / P.Q; return 1 / Math.sqrt(d * d + e * e) / P.Q; }
 
-  // sliders
-  const sl=(id,vi,set,dp)=>{
-    document.getElementById(id).addEventListener('input',e=>{
-      const v=parseFloat(e.target.value); set(v);
-      document.getElementById(vi).textContent=dp!=null?v.toFixed(dp):v;
-    });
-  };
-  sl('s-depth','v-depth',v=>depthGain=v,  1);
-  sl('s-size', 'v-size', v=>ptSize=v,     1);
-  sl('s-bands','v-bands',v=>bands=v,       0);
-  sl('s-snap', 'v-snap', v=>snap=v,        2);
-  sl('s-eth',  'v-eth',  v=>eth=v,         2);
-  sl('s-ebo',  'v-ebo',  v=>ebo=v,         1);
-  sl('s-decay','v-decay',v=>decay=v,       2);
-  sl('s-tmix', 'v-tmix', v=>tmix=v,        2);
+/* ---- field ---- */
+const E = new Float32Array(NN), Es = new Float32Array(NN), Wt = new Float32Array(NN), W1 = new Float32Array(NN);
+const gEx = new Float32Array(NN), gEy = new Float32Array(NN), gWx = new Float32Array(NN), gWy = new Float32Array(NN);
+const Qc = new Float32Array((BMAX + 1) * (BMAX + 1)), Rrow = [], rowUsed = new Uint8Array(BMAX + 1);
+for (let p = 0; p <= BMAX; p++) Rrow.push(new Float32Array(N));
+let topMode = null, topW = 0, domF = 0;
 
-  document.getElementById('pull-tab').addEventListener('click',()=>
-    document.getElementById('bottom-sheet').classList.toggle('open'));
-
-  requestAnimationFrame(loop);
+function fieldFor(f, a, out) {
+  out.fill(0);
+  if (P.shape === 'circle') {
+    for (const m of modes) {
+      const al = a * m.c * resp(f / m.f);
+      if (Math.abs(al) < 1e-4) continue;
+      if (Math.abs(al) > topW) { topW = Math.abs(al); topMode = m; }
+      const ph = m.phi; for (let k = 0; k < NN; k++) out[k] += al * ph[k];
+    }
+    return;
+  }
+  const M1 = Math.min(BMAX, P.order | 0) + 1;
+  Qc.fill(0, 0, M1 * M1); rowUsed.fill(0);
+  for (const m of modes) {
+    const al = a * m.c * resp(f / m.f);
+    if (Math.abs(al) < 1e-4) continue;
+    if (Math.abs(al) > topW) { topW = Math.abs(al); topMode = m; }
+    for (let k = 0; k < m.idx.length; k++) { const id = m.idx[k]; Qc[id] += al * m.val[k]; rowUsed[(id / M1) | 0] = 1; }
+  }
+  for (let p = 0; p < M1; p++) {
+    if (!rowUsed[p]) continue;
+    const R = Rrow[p]; R.fill(0);
+    for (let q = 0; q < M1; q++) { const A = Qc[p * M1 + q]; if (A === 0) continue; const uq = UX[q]; for (let j = 0; j < N; j++) R[j] += A * uq[j]; }
+    const up = UX[p];
+    for (let j = 0; j < N; j++) { const r = R[j], o = j * N; for (let i = 0; i < N; i++) out[o + i] += up[i] * r; }
+  }
+}
+function updateField(peaks) {
+  E.fill(0); W1.fill(0); topMode = null; topW = 0;
+  for (let k = 0; k < peaks.length; k++) {
+    fieldFor(peaks[k].f, peaks[k].a, Wt);
+    for (let i = 0; i < NN; i++) E[i] += Wt[i] * Wt[i];
+    if (k === 0) W1.set(Wt);
+  }
+  domF = peaks.length ? peaks[0].f : 0;
+  if (P.ribs > 0 && P.powder > 0) grad(W1, gWx, gWy);
+}
+function samp(A, u, v) {
+  let x = u * N - 0.5, y = v * N - 0.5;
+  if (x < 0) x = 0; else if (x > N - 1.001) x = N - 1.001;
+  if (y < 0) y = 0; else if (y > N - 1.001) y = N - 1.001;
+  const i = x | 0, j = y | 0, fx = x - i, fy = y - j, k = j * N + i;
+  const a = A[k] + (A[k + 1] - A[k]) * fx, b = A[k + N] + (A[k + N + 1] - A[k + N]) * fx;
+  return a + (b - a) * fy;
+}
+function grad(S, gx, gy) {
+  const h = N / 2;
+  for (let j = 0; j < N; j++) {
+    const jm = j > 0 ? j - 1 : 0, jp = j < N - 1 ? j + 1 : N - 1, sy = (jp - jm) === 2 ? h : N;
+    for (let i = 0; i < N; i++) {
+      const im = i > 0 ? i - 1 : 0, ip = i < N - 1 ? i + 1 : N - 1, sx = (ip - im) === 2 ? h : N, k = j * N + i;
+      gx[k] = (S[j * N + ip] - S[j * N + im]) * sx;
+      gy[k] = (S[jp * N + i] - S[jm * N + i]) * sy;
+    }
+  }
+}
+function smoothField() {
+  const s = P.smooth, s1 = 1 - s;
+  for (let k = 0; k < NN; k++) Es[k] = Es[k] * s + E[k] * s1;
+  grad(Es, gEx, gEy);
 }
 
-// ═══════════════════════════════════════════════════════════════════
-//  CAMERA
-// ═══════════════════════════════════════════════════════════════════
-async function startCam(){
-  if(activeStream) activeStream.getTracks().forEach(t=>t.stop());
-  try{
-    activeStream=await navigator.mediaDevices.getUserMedia(
-      {video:{facingMode,width:{ideal:640},height:{ideal:480}},audio:false});
-    video.srcObject=activeStream; await video.play();
-  }catch(e){console.warn('No cam, noise mode'); initNoise();}
+/* ---- grains ---- */
+const PMAX = 15000;
+const px = new Float32Array(PMAX), py = new Float32Array(PMAX), VX = new Float32Array(PMAX), VY = new Float32Array(PMAX);
+let nP = 0, nS = 0;
+function inShape(u, v) { if (P.shape !== 'circle') return true; const x = u - 0.5, y = v - 0.5; return x * x + y * y < 0.245; }
+// Sand memory is carried by individual grains, not by the vibration field.
+const sandAge = new Float32Array(PMAX), sandTravel = new Float32Array(PMAX);
+function scatter() {
+  nP = Math.min(PMAX, P.count | 0); nS = Math.round(nP * (1 - P.powder / 100));
+  for (let i = 0; i < nP; i++) {
+    let u, v; do { u = Math.random(); v = Math.random(); } while (!inShape(u, v));
+    px[i] = u; py[i] = v; VX[i] = 0; VY[i] = 0; sandAge[i] = 0; sandTravel[i] = 0;
+  }
 }
-function flipCam(){facingMode=facingMode==='environment'?'user':'environment';startCam();}
+const RIB_R = 0.012, RIB_G = Math.ceil(1 / RIB_R), head = new Int32Array(RIB_G * RIB_G), nextI = new Int32Array(PMAX);
+function ribs() {   // König §253b
+  if (P.ribs <= 0 || nP - nS < 2 || !domF) return;
+  const g2 = P.gain * P.gain, by = P.shape === 'rect' ? P.aspect : 1, R2 = RIB_R * RIB_R, s0 = P.ribs * 1e-7;
+  head.fill(-1);
+  for (let i = nS; i < nP; i++) {
+    const cx = Math.min(RIB_G - 1, Math.max(0, (px[i] * RIB_G) | 0)), cy = Math.min(RIB_G - 1, Math.max(0, (py[i] * RIB_G) | 0));
+    const c = cy * RIB_G + cx; nextI[i] = head[c]; head[c] = i;
+  }
+  for (let i = nS; i < nP; i++) {
+    const u = px[i], v = py[i];
+    let wx = samp(gWx, u, v), wy = samp(gWy, u, v) / by;
+    const w2 = wx * wx + wy * wy, m = Math.min(1, g2 * w2 / 600);
+    if (m < 0.01) continue;
+    const inv = 1 / Math.sqrt(w2); wx *= inv; wy *= inv;
+    const cx = (u * RIB_G) | 0, cy = (v * RIB_G) | 0;
+    for (let oy = -1; oy <= 1; oy++) {
+      const yy = cy + oy; if (yy < 0 || yy >= RIB_G) continue;
+      for (let ox = -1; ox <= 1; ox++) {
+        const xx = cx + ox; if (xx < 0 || xx >= RIB_G) continue;
+        for (let j = head[yy * RIB_G + xx]; j !== -1; j = nextI[j]) {
+          if (j <= i) continue;
+          const dx = px[j] - u, dy = (py[j] - v) * by, r2 = dx * dx + dy * dy;
+          if (r2 > R2 || r2 < 1e-12) continue;
+          const r = Math.sqrt(r2), rx = dx / r, ry = dy / r, c = rx * wx + ry * wy;
+          const q = R2 / (r2 + 2e-5), f = s0 * m * Math.min(25, q * q);
+          const k1 = 2 * c, k2 = 1 - 5 * c * c;     // F = −K/r⁴·[2c ĉ + (1−5c²) r̂]
+          const Fx = -f * (k1 * wx + k2 * rx), Fy = -f * (k1 * wy + k2 * ry) / by;
+          VX[j] += Fx; VY[j] += Fy; VX[i] -= Fx; VY[i] -= Fy;
+        }
+      }
+    }
+  }
+}
+function step(dt = 1 / 60) {
+  const g2 = P.gain * P.gain, L = P.launch, kb = P.bounce * 1e-3, kd = P.drift * 1e-6, damp = 1 - P.settle;
+  const ay = P.shape === 'rect' ? 1 / P.aspect : 1, ay2 = ay * ay, circ = P.shape === 'circle', VMAX = 0.02;
+  for (let i = 0; i < nP; i++) {
+    let u = px[i], v = py[i], vx = VX[i], vy = VY[i];
+    const F = g2 * samp(Es, u, v), a = F > 0 ? Math.sqrt(F) : 0;
+    if (i < nS) {   // sand (Savart §262)
+      const ex = a - L;
+      if (ex > 0) { const k = kb * ex; vx += (Math.random() - 0.5) * 2 * k; vy += (Math.random() - 0.5) * 2 * k * ay; }
+      vx -= kd * g2 * samp(gEx, u, v); vy -= kd * g2 * samp(gEy, u, v) * ay2;
+    } else {        // light powder, carried toward the loops
+      const ex = a - L * 0.4;
+      if (ex > 0) { const k = kb * 0.22 * ex; vx += (Math.random() - 0.5) * 2 * k; vy += (Math.random() - 0.5) * 2 * k * ay; }
+      vx += kd * 1.4 * g2 * samp(gEx, u, v); vy += kd * 1.4 * g2 * samp(gEy, u, v) * ay2;
+    }
+    vx *= damp; vy *= damp;
+    if (vx > VMAX) vx = VMAX; else if (vx < -VMAX) vx = -VMAX;
+    if (vy > VMAX) vy = VMAX; else if (vy < -VMAX) vy = -VMAX;
+    if (i < nS) mSum += Math.abs(vx) + Math.abs(vy);
+    u += vx; v += vy;
+    if (circ) {
+      const dx = u - 0.5, dy = v - 0.5, d2 = dx * dx + dy * dy;
+      if (d2 > 0.2475) {
+        const d = Math.sqrt(d2), nx = dx / d, ny = dy / d;
+        u = 0.5 + nx * 0.4974; v = 0.5 + ny * 0.4974;
+        const vn = vx * nx + vy * ny; if (vn > 0) { vx -= 1.5 * vn * nx; vy -= 1.5 * vn * ny; }
+      }
+    } else {
+      if (u < 0) { u = -u; vx = -vx * 0.5; } else if (u > 1) { u = 2 - u; vx = -vx * 0.5; }
+      if (v < 0) { v = -v; vy = -vy * 0.5; } else if (v > 1) { v = 2 - v; vy = -vy * 0.5; }
+      if (u < 0) u = 0; if (u > 0.9999) u = 0.9999; if (v < 0) v = 0; if (v > 0.9999) v = 0.9999;
+    }
+    if (P.sandMemory && (i < nS || P.powderAge)) {
+      sandAge[i] += dt;
+      sandTravel[i] += Math.hypot(u - px[i], v - py[i]);
+      // a grain that travels far enough is newly exposed; settled grains cool toward black
+      if (sandTravel[i] > P.ageTravel) { sandAge[i] = 0; sandTravel[i] = 0; }
+    }
+    px[i] = u; py[i] = v; VX[i] = vx; VY[i] = vy;
+  }
+}
 
-// ═══════════════════════════════════════════════════════════════════
-//  UI CONTROLS
-// ═══════════════════════════════════════════════════════════════════
-function tog(k){
-  flags[k]=!flags[k];
-  document.getElementById('t-'+k).classList.toggle('on',flags[k]);
+/* ---- SONIC readouts: what the plate is doing, in numbers the conductor can use ---- */
+const SG = 24, MOT_REF = 6e-4;
+const sandG = new Float32Array(SG * SG), Wm = new Float32Array(NN);
+let mSum = 0, mAvg = 0, motionV = 0, orderV = 0, stFrame = 0;
+function sandHist(out) {   // where the sand is, as a coarse density that sums to 1
+  out.fill(0); let n = 0;
+  for (let i = 0; i < nS; i++) { const cx = Math.min(SG - 1, (px[i] * SG) | 0), cy = Math.min(SG - 1, (py[i] * SG) | 0); out[cy * SG + cx]++; n++; }
+  if (n) { const k = 1 / n; for (let c = 0; c < out.length; c++) out[c] *= k; }
+  return out;
 }
-function setCol(m){
-  colorMode=m;
-  [0,1,2,3].forEach(i=>document.getElementById('c-'+i).classList.toggle('on',i===m));
+function sampleStats() {
+  const mean = nS ? mSum / nS : 0; mSum = 0;
+  mAvg += (mean - mAvg) * 0.12;
+  motionV = 1 - Math.exp(-mAvg / MOT_REF);
+  if ((++stFrame % 6) === 0) {
+    sandHist(sandG);
+    let s2 = 0; for (let c = 0; c < sandG.length; c++) s2 += sandG[c] * sandG[c];
+    const cells = P.shape === 'circle' ? SG * SG * 0.785 : SG * SG;
+    const o = Math.max(0, Math.min(1, (s2 * cells - 1) / 6));
+    orderV += (o - orderV) * 0.3;
+  }
 }
-function toggleFreeze(){
-  frozen=!frozen;
-  const b=document.getElementById('btn-freeze');
-  b.textContent=frozen?'UNFREEZE':'FREEZE';
-  b.classList.toggle('on',frozen);
+
+/* ---- listening ---- */
+let ctxA = null, an = null, spec = null, sr = 48000, inG = null, osc = null, oscG = null, oscOut = null;
+let peaks = [], hold = false;
+function attach(a) {
+  if (!a || ctxA === a) return;
+  ctxA = a;
+  an = a.createAnalyser();
+  an.fftSize = 8192; an.smoothingTimeConstant = 0.25; an.minDecibels = -130; an.maxDecibels = 0;
+  spec = new Float32Array(an.frequencyBinCount); spec.fill(-200);
+  sr = a.sampleRate;
+  inG = a.createGain(); inG.connect(an);
+  osc = a.createOscillator(); osc.type = 'sine'; osc.frequency.value = P.toneHz;
+  oscG = a.createGain(); oscG.gain.value = 0;
+  oscOut = a.createGain(); oscOut.gain.value = 0;
+  osc.connect(oscG); oscG.connect(an); oscG.connect(oscOut); oscOut.connect(a.destination);
+  osc.start();
+  applyTone();
 }
-function resetView(){rotX=0.35;rotY=-0.4;zoom=60;}
-function saveFrame(){
-  canvas.toBlob(b=>{
-    const a=document.createElement('a');
-    a.href=URL.createObjectURL(b);
-    a.download='photogram_'+Date.now()+'.png';
-    a.click();
+function tap(node) { if (inG && node) { try { node.connect(inG); } catch (e) {} } }
+function applyTone() {
+  if (!ctxA) return;
+  const t = ctxA.currentTime;
+  oscG.gain.setTargetAtTime(P.tone ? 0.5 : 0, t, 0.02);
+  oscOut.gain.setTargetAtTime(P.tone && P.toneOut ? 0.4 : 0, t, 0.02);
+  osc.frequency.setTargetAtTime(P.toneHz, t, 0.02);
+}
+function readPeaks() {
+  an.getFloatFrequencyData(spec);
+  const bin = sr / an.fftSize, len = spec.length;
+  const i0 = Math.max(3, Math.floor(P.fmin / bin)), i1 = Math.min(len - 3, Math.ceil(P.fmax / bin));
+  const cand = [];
+  for (let i = i0; i <= i1; i++) {
+    const v = spec[i];
+    if (v < P.gate) continue;
+    if (v >= spec[i - 1] && v > spec[i + 1] && v >= spec[i - 2] && v >= spec[i + 2]) cand.push(i);
+  }
+  cand.sort((a, b) => spec[b] - spec[a]);
+  const out = [];
+  for (const i of cand) {
+    if (out.length >= P.peaks) break;
+    if (out.some(o => Math.abs(o.i - i) < 4)) continue;
+    const a = spec[i - 1], b = spec[i], c = spec[i + 1], den = a - 2 * b + c;
+    const d = den !== 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (a - c) / den)) : 0;
+    out.push({ i, f: (i + d) * bin, db: b, a: Math.max(0, Math.min(1, (b - P.gate) / P.range)) });
+  }
+  return out;
+}
+
+/* ---- drawing ---- */
+let cv = null, ctx = null, W = 1, H = 1, dpr = 1, topPad = 0;
+let plate = { x: 0, y: 0, w: 1, h: 1 }, band = { y: 0, h: 0 }, PW = 1, PH = 1, infoY = 8;
+const oc = document.createElement('canvas'), octx = oc.getContext('2d');
+const fc = document.createElement('canvas'); fc.width = N; fc.height = N;
+const fctx = fc.getContext('2d'), fimg = fctx.createImageData(N, N);
+let img = null, buf = null;
+function setCanvas(c) { cv = c; ctx = c.getContext('2d'); }
+function layout(w, h, d, tp) {
+  W = Math.max(1, w); H = Math.max(1, h); dpr = d; topPad = tp || 0;
+  if (!cv) return;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  // info line, plate and mode strip sit together as one centred group; the strip takes spare height
+  const asp = P.shape === 'rect' ? P.aspect : 1, minBand = P.strip ? 46 : 0, gap = P.strip ? 6 : 0;
+  const availW = W - 16, availH = Math.max(30, H - topPad - 16 - gap - minBand - 4);
+  const pw = Math.max(10, Math.min(availW, availH / asp)), ph = pw * asp;
+  const spare = Math.max(0, availH - ph);
+  band.h = P.strip ? Math.round(Math.min(92, minBand + spare)) : 0;
+  const groupH = 16 + ph + gap + band.h, gy = topPad + Math.max(0, (H - topPad - groupH) / 2);
+  infoY = gy + 8;
+  plate = { x: Math.round((W - pw) / 2), y: Math.round(gy + 16), w: Math.round(pw), h: Math.round(ph) };
+  band.y = plate.y + plate.h + gap;
+  PW = Math.max(2, Math.round(plate.w * dpr)); PH = Math.max(2, Math.round(plate.h * dpr));
+  oc.width = PW; oc.height = PH; img = octx.createImageData(PW, PH); buf = new Uint32Array(img.data.buffer);
+}
+function relayout() { layout(W, H, dpr, topPad); }
+function platePath() {
+  ctx.beginPath();
+  if (P.shape === 'circle') ctx.arc(plate.x + plate.w / 2, plate.y + plate.h / 2, plate.w / 2, 0, Math.PI * 2);
+  else ctx.rect(plate.x, plate.y, plate.w, plate.h);
+}
+const SAND = 0xFFb3d0dd, POWD = 0xFF4ea2c6;
+function drawGrains() {
+  buf.fill(0);
+  const g = P.grain | 0, wMax = PW - g, hMax = PH - g;
+  for (let i = 0; i < nP; i++) {
+    let x = (px[i] * PW) | 0, y = (py[i] * PH) | 0;
+    if (x > wMax) x = wMax; if (y > hMax) y = hMax;
+    let col = i < nS ? SAND : POWD;
+    if (P.sandMemory && (i < nS || P.powderAge)) {
+      // fresh grains are pale and cool; settled grains darken toward charcoal
+      const t = Math.min(1, sandAge[i] / P.ageTime), e = t * t * (3 - 2 * t);
+      const r0 = i < nS ? 221 : 198, g0 = i < nS ? 208 : 162, b0 = i < nS ? 179 : 78;   // same bone as un-aged sand
+      const r = Math.round(r0 * (1 - e) + 20 * e), gg = Math.round(g0 * (1 - e) + 25 * e), b = Math.round(b0 * (1 - e) + 34 * e);
+      col = (0xFF000000 | (b << 16) | (gg << 8) | r) >>> 0;
+    }
+    for (let yy = 0; yy < g; yy++) { const o = (y + yy) * PW + x; for (let xx = 0; xx < g; xx++) buf[o + xx] = col; }
+  }
+  octx.putImageData(img, 0, 0);
+  ctx.drawImage(oc, plate.x, plate.y, plate.w, plate.h);
+}
+function drawField() {
+  const g2 = P.gain * P.gain, d = fimg.data;
+  for (let k = 0; k < NN; k++) {
+    const a = Math.sqrt(Math.max(0, g2 * Es[k])), t = Math.min(1, a / 2) * P.field;
+    d[k * 4] = 212; d[k * 4 + 1] = 165; d[k * 4 + 2] = 116; d[k * 4 + 3] = t * 220;
+  }
+  fctx.putImageData(fimg, 0, 0);
+  ctx.save(); platePath(); ctx.clip();
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(fc, plate.x, plate.y, plate.w, plate.h);
+  ctx.restore();
+}
+/* ---- SONIC: interactive mode strip ----
+   drag a bar      retunes every mode at once (the grabbed mode follows your finger and snaps to the scale)
+   drag empty      slides the view          pinch  zooms          double-tap / edge counter  frames every mode
+   tap a bar       plays that mode as a test tone */
+let sv = { lo: 30, hi: 3000 }, svAuto = true, frameVer = -1, hostSync = null, scaleHook = null, snapHook = null;
+const ptrs = new Map(); let sg = null, lastTap = 0, grabLabel = '';
+const LO_MIN = 8, HI_MAX = 14000;
+function drivable() { let cm = 1e-9; for (const m of modes) cm = Math.max(cm, Math.abs(m.c)); return modes.filter(m => Math.abs(m.c) / cm >= 0.05); }
+function frameModes() {
+  const fs = drivable().map(m => m.f).filter(f => f > 0 && f < P.fmax * 2).sort((a, b) => a - b);
+  let lo = P.fmin, hi = P.fmax;
+  if (fs.length) { lo = Math.max(LO_MIN, fs[0] / 1.25); hi = Math.min(HI_MAX, fs[fs.length - 1] * 1.25); }
+  if (hi / lo < 3) { const c = Math.sqrt(lo * hi); lo = c / 1.75; hi = c * 1.75; }
+  sv.lo = lo; sv.hi = hi; svAuto = true; frameVer = ver;
+}
+function setView(lo, hi) {
+  let span = Math.log(hi / lo); span = Math.max(Math.log(1.3), Math.min(Math.log(HI_MAX / LO_MIN), span));
+  let l = Math.log(lo); if (l < Math.log(LO_MIN)) l = Math.log(LO_MIN); if (l + span > Math.log(HI_MAX)) l = Math.log(HI_MAX) - span;
+  sv.lo = Math.exp(l); sv.hi = Math.exp(l + span); svAuto = false;
+}
+function fx(f) { return 10 + Math.log(f / sv.lo) / Math.log(sv.hi / sv.lo) * (W - 20); }
+function fOfx(x) { return sv.lo * Math.exp((x - 10) / (W - 20) * Math.log(sv.hi / sv.lo)); }
+function offCounts() { let l = 0, r = 0; for (const m of drivable()) { if (m.f < sv.lo) l++; else if (m.f > sv.hi) r++; } return [l, r]; }
+function drawStrip() {
+  if (svAuto && frameVer !== ver) frameModes();
+  const y0 = band.y, h = band.h, lf = Math.log(sv.hi / sv.lo);
+  ctx.fillStyle = '#141219'; ctx.fillRect(8, y0, W - 16, h);
+  ctx.fillStyle = 'rgba(0,0,0,0.38)';   // the plate only listens between the low and high cut
+  if (P.fmin > sv.lo) { const x = Math.min(W - 8, fx(P.fmin)); if (x > 8) ctx.fillRect(8, y0, x - 8, h); }
+  if (P.fmax < sv.hi) { const x = Math.max(8, fx(P.fmax)); if (x < W - 8) ctx.fillRect(x, y0, W - 8 - x, h); }
+  if (scaleHook) {
+    const L = scaleHook(sv.lo, sv.hi), few = L.length < 70;
+    for (const t of L) { if (!few && !t.root) continue; ctx.fillStyle = t.root ? 'rgba(212,165,116,0.55)' : 'rgba(201,195,209,0.24)'; ctx.fillRect(fx(t.f) - 0.5, y0, 1, t.root ? 8 : 4); }
+  }
+  if (spec && an) {
+    const bin = sr / an.fftSize;
+    ctx.fillStyle = 'rgba(201,195,209,0.32)';
+    for (let x = 10; x < W - 10; x += 2) {
+      const fa = sv.lo * Math.exp((x - 10) / (W - 20) * lf), fb = sv.lo * Math.exp((x + 2 - 10) / (W - 20) * lf);
+      const ia = Math.max(1, Math.floor(fa / bin)), ib = Math.min(spec.length - 1, Math.max(ia, Math.floor(fb / bin)));
+      let mx = -300; for (let i = ia; i <= ib; i++) if (spec[i] > mx) mx = spec[i];
+      const t = Math.max(0, Math.min(1, (mx - P.gate) / P.range));
+      if (t > 0) ctx.fillRect(x, y0 + h - t * (h - 2), 1.5, t * (h - 2));
+    }
+  }
+  let cmax = 1e-9; for (const m of modes) cmax = Math.max(cmax, Math.abs(m.c));
+  const dm = drivable().filter(m => m.f >= sv.lo && m.f <= sv.hi).sort((a, b) => a.f - b.f);
+  ctx.font = '9px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  let lastLabel = -99;
+  for (const m of dm) {
+    const c = Math.abs(m.c) / cmax, x = fx(m.f), th = 8 + c * (h - 22), grabbed = sg && sg.kind === 'grab' && sg.mode === m;
+    ctx.fillStyle = grabbed ? '#fff0cf' : '#d4a574'; ctx.fillRect(x - 1.5, y0 + h - th, 3, th);
+    if (x - lastLabel > 34 && h >= 40) { ctx.fillStyle = grabbed ? '#fff0cf' : 'rgba(212,165,116,0.8)'; ctx.fillText(Math.round(m.f), x, y0 + h - th - 3); lastLabel = x; }
+  }
+  ctx.fillStyle = '#c9c3d1';
+  for (const p of peaks) if (p.f >= sv.lo && p.f <= sv.hi) ctx.fillRect(fx(p.f) - 0.5, y0, 1, h);
+  const [nl, nr] = offCounts();
+  ctx.fillStyle = '#d4a574'; ctx.textBaseline = 'middle';
+  if (nl) { ctx.textAlign = 'left'; ctx.fillText('‹ ' + nl, 12, y0 + h / 2); }
+  if (nr) { ctx.textAlign = 'right'; ctx.fillText(nr + ' ›', W - 12, y0 + h / 2); }
+  if (sg && sg.kind === 'grab' && sg.moved) { ctx.textAlign = 'center'; ctx.fillStyle = '#fff0cf'; ctx.fillText(grabLabel, Math.max(30, Math.min(W - 30, fx(sg.mode.f))), y0 + 8); }
+}
+/* ---- SONIC: sand drawn over the image (no plate chrome). Grains light up only inside the squares that are flashing. ---- */
+let ovc = null, ovx = null, ovimg = null, ovbuf = null;
+function drawOverlay(c2, x, y, w, h, lit, dim, gs) {
+  const d0 = Math.min(2, window.devicePixelRatio || 1); let sc = d0; const mx = Math.max(w, h) * sc; if (mx > 720) sc *= 720 / mx;
+  const OW = Math.max(2, Math.round(w * sc)), OH = Math.max(2, Math.round(h * sc));
+  if (!ovc) { ovc = document.createElement('canvas'); ovx = ovc.getContext('2d'); }
+  if (ovc.width !== OW || ovc.height !== OH) { ovc.width = OW; ovc.height = OH; ovimg = ovx.createImageData(OW, OH); ovbuf = new Uint32Array(ovimg.data.buffer); }
+  ovbuf.fill(0);
+  const g = Math.max(1, Math.round(gs * sc)), n = lit.n, wMax = OW - g, hMax = OH - g;
+  for (let i = 0; i < nP; i++) {
+    let X = (px[i] * OW) | 0, Y = (py[i] * OH) | 0; if (X > wMax) X = wMax; if (Y > hMax) Y = hMax; if (X < 0) X = 0; if (Y < 0) Y = 0;
+    const ci = Math.min(n - 1, (py[i] * n) | 0) * n + Math.min(n - 1, (px[i] * n) | 0), a = lit.a[ci];
+    const al = dim + (1 - dim) * a; if (al < 0.02) continue;
+    const sand = i < nS, br = sand ? 221 : 198, bg = sand ? 208 : 162, bb = sand ? 179 : 78, t = a * 0.7;
+    const r = br * (1 - t) + lit.r[ci] * t, gg = bg * (1 - t) + lit.g[ci] * t, b = bb * (1 - t) + lit.b[ci] * t;
+    const col = (((al * 255) | 0) << 24 | ((b | 0) << 16) | ((gg | 0) << 8) | (r | 0)) >>> 0;
+    for (let yy = 0; yy < g; yy++) { const o = (Y + yy) * OW + X; for (let xx = 0; xx < g; xx++) ovbuf[o + xx] = col; }
+  }
+  ovx.putImageData(ovimg, 0, 0);
+  c2.imageSmoothingEnabled = true; c2.drawImage(ovc, x, y, w, h);
+}
+// VIBRATION MEMORY: grid-bound, blooms when the local field changes, then habituates even under steady input.
+// It runs on its own grid sized to the screen (Memory cell size = screen pixels per cell), separate from the
+// N×N physics grid; the smoothed energy is read in bilinearly, so contours stay smooth instead of stair-stepping.
+const MEM_MIN = 64, MEM_MAX = 512;
+let M = N, MM = N * N;
+const mc = document.createElement('canvas'); mc.width = M; mc.height = M;
+const mctx = mc.getContext('2d');
+let mimg = mctx.createImageData(M, M);
+let memory = new Float32Array(MM), adapted = new Float32Array(MM);
+let MI0 = new Int32Array(M), MI1 = new Int32Array(M), MF = new Float32Array(M);
+function memTables() {    // memory cell centre → physics grid (cell centres at (i+0.5)/N)
+  MI0 = new Int32Array(M); MI1 = new Int32Array(M); MF = new Float32Array(M);
+  for (let I = 0; I < M; I++) {
+    const g = Math.max(0, Math.min(N - 1, (I + 0.5) / M * N - 0.5)), i0 = Math.min(N - 2, Math.floor(g));
+    MI0[I] = i0; MI1[I] = i0 + 1; MF[I] = g - i0;
+  }
+}
+function resampleGrid(src, m0, m1) {   // bilinear resize so memory survives a grid change
+  const out = new Float32Array(m1 * m1);
+  for (let J = 0; J < m1; J++) {
+    const gy = Math.max(0, Math.min(m0 - 1, (J + 0.5) / m1 * m0 - 0.5)), j0 = Math.min(m0 - 2, Math.floor(gy)), fy = gy - j0;
+    for (let I = 0; I < m1; I++) {
+      const gx = Math.max(0, Math.min(m0 - 1, (I + 0.5) / m1 * m0 - 0.5)), i0 = Math.min(m0 - 2, Math.floor(gx)), fx = gx - i0;
+      const a = src[j0 * m0 + i0], b = src[j0 * m0 + i0 + 1], c = src[(j0 + 1) * m0 + i0], d = src[(j0 + 1) * m0 + i0 + 1];
+      out[J * m1 + I] = (a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy;
+    }
+  }
+  return out;
+}
+function fitMemoryGrid() {
+  const want = Math.max(MEM_MIN, Math.min(MEM_MAX, Math.round(plate.w * dpr / Math.max(1, P.memCell))));
+  if (want === M) return;
+  memory = resampleGrid(memory, M, want); adapted = resampleGrid(adapted, M, want);
+  M = want; MM = M * M; mc.width = M; mc.height = M; mimg = mctx.createImageData(M, M);
+  memTables();
+}
+memTables();
+const MEM_RGB = new Uint8Array(256 * 3);
+(function buildMemoryPalette() {   // black -> spectral colour -> white
+  const stops = [
+    [0.00, 0, 0, 0], [0.12, 49, 16, 92], [0.25, 36, 65, 190],
+    [0.38, 20, 177, 220], [0.51, 38, 190, 112], [0.64, 228, 214, 48],
+    [0.77, 231, 89, 42], [0.89, 245, 130, 195], [1.00, 255, 255, 255]
+  ];
+  for (let n = 0; n < 256; n++) {
+    const t = n / 255; let a = stops[0], b = stops[stops.length - 1];
+    for (let i = 1; i < stops.length; i++) if (t <= stops[i][0]) { a = stops[i - 1]; b = stops[i]; break; }
+    const f = (t - a[0]) / (b[0] - a[0]), k = n * 3;
+    MEM_RGB[k] = a[1] + (b[1] - a[1]) * f; MEM_RGB[k + 1] = a[2] + (b[2] - a[2]) * f; MEM_RGB[k + 2] = a[3] + (b[3] - a[3]) * f;
+  }
+})();
+function updateMemory(dt) {
+  dt = Math.max(0, Math.min(0.05, dt));
+  fitMemoryGrid();
+  const g2 = P.gain * P.gain, sc = 1 / Math.max(0.01, P.memScale);
+  const kRise = 1 - Math.exp(-P.memRise * dt), kFall = 1 - Math.exp(-P.memFall * dt);
+  const nov = P.memNovelty, ons = P.memOnset, chg = P.memCharge * dt, drn = P.memDrain * dt;
+  for (let J = 0; J < M; J++) {
+    const r0 = MI0[J] * N, r1 = MI1[J] * N, fy = MF[J], row = J * M;
+    for (let I = 0; I < M; I++) {
+      const i0 = MI0[I], i1 = MI1[I], fx = MF[I];
+      const a = Es[r0 + i0], b = Es[r0 + i1], c = Es[r1 + i0], d = Es[r1 + i1];
+      const e = (a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy;
+      const k = row + I;
+      const activity = Math.min(1, Math.sqrt(Math.max(0, g2 * e)) * sc);
+      const oldAdapt = adapted[k], dA = activity - oldAdapt;
+      adapted[k] = oldAdapt + dA * (dA > 0 ? kRise : kFall);
+      // changes in local vibration awaken colour; steady stimulation habituates and the memory drains away
+      const novelty = Math.min(1, Math.abs(dA) * nov + (dA > 0 ? dA * ons : 0));
+      const mv = memory[k] + novelty * chg - memory[k] * drn;
+      memory[k] = mv < 0 ? 0 : mv > 1 ? 1 : mv;
+    }
+  }
+}
+let paletteFn = null;                 // host colour map (Spectro's), t∈[0,1] → [r,g,b]
+const SPEC_RGB = new Uint8Array(256 * 3);
+function drawMemory() {
+  const d = mimg.data, ceil = P.memCeil;
+  let pal = MEM_RGB;
+  if (P.memPalette === 'spectro' && paletteFn) {
+    for (let n = 0; n < 256; n++) { const c = paletteFn(n / 255); SPEC_RGB[n * 3] = c[0]; SPEC_RGB[n * 3 + 1] = c[1]; SPEC_RGB[n * 3 + 2] = c[2]; }
+    pal = SPEC_RGB;
+  }
+  const ma = P.memAlpha, mo = P.memOpacity;
+  for (let k = 0; k < MM; k++) {
+    const t = memory[k], c = Math.round(t * ceil * 255) * 3, i = k * 4;
+    d[i] = pal[c]; d[i + 1] = pal[c + 1]; d[i + 2] = pal[c + 2];
+    d[i + 3] = Math.round(Math.min(mo, t * ma) * 255);
+  }
+  mctx.putImageData(mimg, 0, 0);
+  ctx.save(); platePath(); ctx.clip();
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(mc, plate.x, plate.y, plate.w, plate.h);
+  ctx.restore();
+}
+function wipeMemory() { memory.fill(0); adapted.fill(0); for (let i = 0; i < nP; i++) { sandAge[i] = 0; sandTravel[i] = 0; } }
+const NOTES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+function noteName(f) {
+  const m = 69 + 12 * Math.log2(f / 440), r = Math.round(m), c = Math.round((m - r) * 100);
+  return NOTES[((r % 12) + 12) % 12] + (Math.floor(r / 12) - 1) + ' ' + (c >= 0 ? '+' : '') + c + '¢';
+}
+let hostInfo = null, flash = '', flashT = 0;
+function infoLine() {
+  if (flash && performance.now() - flashT < 3500) return flash;
+  let s = hostInfo ? hostInfo() + '  ' : '';
+  if (peaks.length) {
+    s += noteName(peaks[0].f) + '  ' + peaks[0].f.toFixed(1) + ' Hz';
+    if (topMode) s += ' · mode ' + topMode.label + ' ' + topMode.f.toFixed(0) + ' Hz';
+  } else s += P.material + ' ' + P.size + ' cm';
+  if (hold) s += ' · held';
+  return s;
+}
+function render() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#0d0c11'; ctx.fillRect(0, 0, W, H);
+  ctx.font = '10px ui-monospace,Menlo,monospace'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#7d7689'; ctx.fillText(infoLine(), Math.max(8, plate.x), infoY);
+  platePath(); ctx.fillStyle = '#24212b'; ctx.fill();
+  if (P.memory) drawMemory();
+  if (P.field > 0) drawField();
+  drawGrains();
+  platePath(); ctx.strokeStyle = '#3d3846'; ctx.lineWidth = 1; ctx.stroke();
+  const mx = plate.x + P.dx * plate.w, my = plate.y + P.dy * plate.h;
+  if (drag && drag.moved) {
+    const r = cv.getBoundingClientRect(), fx0 = drag.x - r.left, fy0 = drag.y - r.top;
+    ctx.strokeStyle = 'rgba(212,165,116,0.35)'; ctx.beginPath(); ctx.moveTo(fx0, fy0); ctx.lineTo(mx, my); ctx.stroke();
+    ctx.beginPath(); ctx.arc(mx, my, 9, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(212,165,116,0.9)'; ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(mx, my, 3.5, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(212,165,116,0.8)'; ctx.stroke();
+  if (P.strip) drawStrip();
+}
+let lastT = 0;
+const DRAG_OFF = 56;                  // css px the marker floats above the finger while dragging
+let drag = null;
+function toPlate(cx, cy) {
+  const r = cv.getBoundingClientRect();
+  let u = (cx - r.left - plate.x) / plate.w, v = (cy - r.top - plate.y) / plate.h;
+  if (P.shape === 'circle') {
+    const dx = u - 0.5, dy = v - 0.5, d = Math.hypot(dx, dy);
+    if (d > 0.48) { u = 0.5 + dx / d * 0.48; v = 0.5 + dy / d * 0.48; }
+  } else { u = Math.max(0.01, Math.min(0.99, u)); v = Math.max(0.01, Math.min(0.99, v)); }
+  return [u, v];
+}
+function setDrive(u, v) { P.dx = u; P.dy = v; req('couple'); }
+function platePointer(type, e) {
+  if (type === 'down') {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (x < plate.x - 12 || x > plate.x + plate.w + 12 || y < plate.y - 12 || y > plate.y + plate.h + 12) return false;
+    drag = { sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, moved: false };
+    return true;
+  }
+  if (!drag) return false;
+  drag.x = e.clientX; drag.y = e.clientY;
+  if (Math.hypot(drag.x - drag.sx, drag.y - drag.sy) > 6) drag.moved = true;
+  if (type === 'move') { if (drag.moved) setDrive(...toPlate(drag.x, drag.y - DRAG_OFF)); }
+  else {   // up / cancel: a plain tap sets the exact point, a drag keeps the floated point
+    if (type === 'up') setDrive(...(drag.moved ? toPlate(drag.x, drag.y - DRAG_OFF) : toPlate(drag.x, drag.y)));
+    drag = null;
+  }
+  return true;
+}
+function inStrip(x, y) { return P.strip && band.h > 0 && x >= 4 && x <= W - 4 && y >= band.y - 8 && y <= band.y + band.h + 8; }
+function baseF0() { return P.pitch === 'manual' ? P.f0 : modes.reduce((a, m) => Math.min(a, m.f), Infinity); }
+let undoTune = null;
+function ensureManual() { if (!undoTune || undoTune.live !== sg) undoTune = { pitch: P.pitch, f0: P.f0, live: sg }; if (P.pitch !== 'manual') { const f0 = baseF0(); P.pitch = 'manual'; P.f0 = f0; retune(); if (hostSync) hostSync(['pitch', 'f0']); } }
+function nearestMode(x) { let best = null, bd = 16; for (const m of drivable()) { const d = Math.abs(fx(m.f) - x); if (d < bd) { bd = d; best = m; } } return best; }
+function startPinch() {
+  const [a, b] = [...ptrs.values()], mid = (a.x + b.x) / 2;
+  sg = { kind: 'pinch', d0: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), lo0: sv.lo, hi0: sv.hi, fmid: fOfx(mid), moved: true }; svAuto = false;
+}
+function stripDown(id, x, y) {
+  const now = performance.now(); for (const [k, v] of ptrs) if (now - v.t > 4000) ptrs.delete(k);   // a touch whose 'up' was lost must not leave the strip stuck
+  if (ptrs.size === 0) sg = null;
+  ptrs.set(id, { x, y, t: now });
+  if (ptrs.size >= 2) { startPinch(); return; }
+  const hit = nearestMode(x);
+  sg = { kind: hit ? 'grab' : 'pan', x0: x, y0: y, moved: false, lo0: sv.lo, hi0: sv.hi };
+  if (hit) { sg.mode = hit; sg.fg = hit.f; sg.f0 = baseF0(); }
+}
+function stripMove(id, x, y) {
+  const p = ptrs.get(id); p.x = x; p.y = y; p.t = performance.now(); if (!sg) return;
+  if (sg.kind === 'pinch') {
+    if (ptrs.size < 2) return;
+    const [a, b] = [...ptrs.values()], d = Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), mid = (a.x + b.x) / 2;
+    const span = Math.log(sg.hi0 / sg.lo0) * sg.d0 / d, lo = Math.log(sg.fmid) - (mid - 10) / (W - 20) * span;
+    setView(Math.exp(lo), Math.exp(lo + span)); return;
+  }
+  if (Math.hypot(x - sg.x0, y - sg.y0) > 5) sg.moved = true;
+  if (!sg.moved) return;
+  if (sg.kind === 'pan') { const dl = -(x - sg.x0) / (W - 20) * Math.log(sg.hi0 / sg.lo0); setView(sg.lo0 * Math.exp(dl), sg.hi0 * Math.exp(dl)); }
+  else {
+    svAuto = false;   // only a real drag stops the view following the modes
+    let ft = fOfx(x); if (snapHook) ft = snapHook(ft);
+    ensureManual(); P.f0 = Math.max(5, Math.min(8000, sg.f0 * ft / sg.fg)); retune(); grabLabel = noteName(ft);
+    if (hostSync) hostSync(['f0']);
+  }
+}
+function stripUp(id) {
+  ptrs.delete(id);
+  if (!sg) return;
+  if (sg.kind === 'pinch') {
+    if (ptrs.size === 1) { const q = [...ptrs.values()][0]; sg = { kind: 'pan', x0: q.x, y0: q.y, moved: false, lo0: sv.lo, hi0: sv.hi }; }
+    else sg = null;
+    return;
+  }
+  if (!sg.moved) {   // a tap
+    const now = performance.now(), [nl, nr] = offCounts();
+    if ((nl && sg.x0 < 44) || (nr && sg.x0 > W - 44)) frameModes();
+    else if (sg.kind === 'grab') {
+      const f = sg.mode.f, on = P.tone && Math.abs(P.toneHz - f) < 0.5;
+      P.toneHz = f; P.tone = !on; P.toneOut = !on; applyTone(); if (hostSync) hostSync(['tone', 'toneOut', 'toneHz']);
+    } else { if (now - lastTap < 320) frameModes(); lastTap = now; }
+  }
+  sg = null; grabLabel = '';
+}
+function pointer(type, e) {
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, id = e.pointerId;
+  if (type === 'down') { if (inStrip(x, y)) { stripDown(id, x, y); return true; } return platePointer(type, e); }
+  if (ptrs.has(id)) { if (type === 'move') stripMove(id, x, y); else stripUp(id); return true; }
+  return platePointer(type, e);
+}
+function resetDrive() { setDrive(0.5, 0.5); }
+function tick(running, visible) {
+  const now = performance.now(), dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 1 / 60;
+  lastT = now;
+  if (!hold) {
+    if (running && an) { peaks = readPeaks(); updateField(peaks); }
+    else if (peaks.length || domF) { peaks = []; updateField(peaks); }
+  }
+  if (!cv) return;
+  smoothField();
+  if (P.memory && visible) updateMemory(dt);
+  ribs(); step(dt); sampleStats();
+  if (visible) render();
+}
+
+/* ---- parameter changes ---- */
+let pending = '';
+function req(kind) {
+  if (pending) { if (kind === 'build') pending = 'build'; return; }
+  pending = kind;
+  requestAnimationFrame(() => { const k = pending; pending = ''; if (k === 'couple') recouple(); else buildPlate(); });
+}
+function set(k, v) {
+  P[k] = v;
+  switch (k) {
+    case 'shape': buildPlate(); scatter(); relayout(); break;
+    case 'pitch': case 'size': case 'thick': case 'f0': retune(); break;
+    case 'material': P.mu = MATERIALS[v].mu; req('build'); break;
+    case 'mu': case 'order': req('build'); break;
+    case 'aspect': if (P.shape === 'rect') { req('build'); relayout(); } break;
+    case 'dx': case 'dy': req('couple'); break;
+    case 'count': case 'powder': scatter(); break;
+    case 'strip': relayout(); break;
+    case 'tone': case 'toneOut': case 'toneHz': applyTone(); break;
+  }
+}
+function init() { buildPlate(); scatter(); }
+return {
+  P, MATERIALS, set, init, attach, tap, tick, layout, setCanvas, scatter,
+  toggleHold() { hold = !hold; return hold; },
+  wipe: wipeMemory, pointer, resetDrive,
+  setHostInfo(fn) { hostInfo = fn; }, setPalette(fn) { paletteFn = fn; },
+  flash(s) { flash = s; flashT = performance.now(); },
+  axisModes() {   // drivable modes for the spectrogram axis
+    let cm = 1e-9; for (const m of modes) cm = Math.max(cm, Math.abs(m.c));
+    return modes.filter(m => Math.abs(m.c) / cm >= 0.05).map(m => ({ f: m.f, c: Math.abs(m.c) / cm, label: m.label }));
+  },
+  plateImage() {  // the plate (memory + sand) as its own canvas
+    const c = document.createElement('canvas'); c.width = Math.round(plate.w * dpr); c.height = Math.round(plate.h * dpr);
+    c.getContext('2d').drawImage(cv, Math.round(plate.x * dpr), Math.round(plate.y * dpr), c.width, c.height, 0, 0, c.width, c.height);
+    return c;
+  },
+  get plateRect() { return plate; },
+  /* SONIC additions */
+  GRID: SG,
+  undoTune() { if (!undoTune) return false; P.pitch = undoTune.pitch; P.f0 = undoTune.f0; retune(); if (hostSync) hostSync(['pitch', 'f0']); undoTune = null; return true; },
+  drawOverlay,
+  frameModes, setHostSync(fn) { hostSync = fn; }, setScaleHook(fn) { scaleHook = fn; }, setSnapHook(fn) { snapHook = fn; },
+  stripInfo() { return { y: band.y, h: band.h, W, lo: sv.lo, hi: sv.hi, auto: svAuto, x: f => fx(f), f: x => fOfx(x), modes: drivable().map(m => m.f) }; },
+  version() { return ver; },
+  buildVersion() { return buildVer; },
+  stats() { return { motion: motionV, order: orderV, raw: mAvg }; },
+  sandGrid(out) { return sandHist(out || new Float32Array(SG * SG)); },
+  energyMap(f, a, out) {   // coarse map of the vibration energy that tone f at level a would drive
+    const tm = topMode, tw = topW; fieldFor(f, a, Wm); topMode = tm; topW = tw;
+    const B = N / SG; out = out || new Float32Array(SG * SG); out.fill(0);
+    for (let j = 0; j < N; j++) { const r = ((j / B) | 0) * SG, o = j * N; for (let i = 0; i < N; i++) { const w = Wm[o + i]; out[r + ((i / B) | 0)] += w * w; } }
+    const k = 1 / (B * B); for (let c = 0; c < out.length; c++) out[c] *= k;
+    return out;
+  }
+};
+})();
+const PLATE_DEF={shape:'rect',material:'glass',pitch:'manual',f0:19,size:6,thick:2.95,mu:.025,Q:26,order:6,aspect:.36,gate:-117,range:33,gain:3.29,peaks:6,smooth:.67,fmin:21,fmax:4250,
+ tone:false,toneOut:false,toneHz:220,count:15000,powder:6,launch:1.47,bounce:0,drift:50,settle:.05,ribs:93,grain:3,field:.03,strip:false,memory:false,sandMemory:true,memPalette:'spectro',memCell:2,memCeil:.82,
+ memScale:2,memRise:2.2,memFall:.28,memNovelty:3.2,memOnset:.25,memCharge:1.45,memDrain:.19,memAlpha:.92,memOpacity:.78,ageTime:34,ageTravel:.012,powderAge:false};
+Object.assign(PLATE.P,PLATE_DEF);PLATE.setCanvas(document.createElement('canvas'));PLATE.init();PLATE.layout(360,360,1,0);
+const SHADOW_W={bass:.9,pad:.85,lead:1,pluck:.8};
+let MODES=null,MODESv=-1,FOLD={},FOLDv=-1;
+function sandWire(){PLATE.attach(AC);plateIn=AC.createGain();PLATE.tap(plateIn)}
+function modesNow(){const v=PLATE.version();if(MODES&&MODESv===v)return MODES;MODESv=v;return MODES=PLATE.axisModes()}
+function plateResp(f){const Q=PLATE.P.Q;let s=0;for(const m of modesNow()){const r=f/m.f,d=1-r*r,e=r/Q;s+=m.c/(Math.sqrt(d*d+e*e)*Q)}return s}
+function foldF(m){
+ const v=PLATE.version();if(FOLDv!==v){FOLD={};FOLDv=v}let f=FOLD[m];if(f)return f;
+ const f0=440*Math.pow(2,(m-69)/12),lo=PLATE.P.fmin*1.05,hi=PLATE.P.fmax*.95;let best=-1;f=f0;
+ for(let k=-6;k<=6;k++){const g=f0*Math.pow(2,k);if(g<lo||g>hi)continue;const r=plateResp(g);if(r>best){best=r;f=g}}
+ return FOLD[m]=f;
+}
+const shadowAmp=a=>Math.pow(10,(PLATE.P.gate+clamp(a)*PLATE.P.range+13.5)/20);
+function shadow(V,e,t){
+ if(!AC||!plateIn)return;
+ const end=t+Math.max(.08,e.dur||.15);let fs;
+ if(V.id==='perc')fs=[e.kind==='k'?foldF(31):e.kind==='s'?foldF(55):foldF(79)];else fs=e.m.slice(0,2).map(foldF);
+ const amp=shadowAmp(OPT.sandDrive*(SHADOW_W[V.id]||.7)*(.6+.4*e.vel));
+ for(const f of fs){
+  const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+.03);g.gain.setValueAtTime(amp,Math.max(t+.031,end));g.gain.linearRampToValueAtTime(0,end+.3);
+  o.connect(g);g.connect(plateIn);o.start(t);o.stop(end+.35);
+ }
+}
+const SOV=128,SOVM={n:SOV,a:new Float32Array(SOV*SOV),r:new Uint8Array(SOV*SOV),g:new Uint8Array(SOV*SOV),b:new Uint8Array(SOV*SOV)},HEXC={};
+function hexRGB(h){return HEXC[h]||(HEXC[h]=[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)])}
+function hexA(h,a){const c=hexRGB(h);return`rgba(${c[0]},${c[1]},${c[2]},${clamp(a).toFixed(3)})`}
+
+/* ================= DRAWING: the image, the sounding blocks, the scanline, the sand ================= */
+let FIT=null,DPR=1;
+function sizeStage(){
+ const st=$('stage'),sw=st.clientWidth,sh=st.clientHeight;DPR=Math.min(2,window.devicePixelRatio||1);
+ for(const id of['cv','ov']){const c=$(id),pw=Math.round(sw*DPR),ph=Math.round(sh*DPR);if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph}c.style.width=sw+'px';c.style.height=sh+'px'}
+ if(G){const s=Math.min(sw/G.w,sh/G.h);FIT={x:(sw-G.w*s)/2,y:(sh-G.h*s)/2,w:G.w*s,h:G.h*s,s}}
+ return{sw,sh};
+}
+function drawBase(){
+ const{sw,sh}=sizeStage(),c=$('cv').getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle='#060507';c.fillRect(0,0,sw,sh);
+ if(!SRC||!FIT)return;c.globalAlpha=.6;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(IMG,FIT.x,FIT.y,FIT.w,FIT.h);c.globalAlpha=1;
+}
+const FLASH=.38;
+function drawOv(){
+ const cv=$('ov'),c=cv.getContext('2d'),sw=cv.width/DPR,sh=cv.height/DPR;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,sw,sh);
+ if(!FIT||!SONG)return;const s=FIT.s,now=AC?AC.currentTime:0;
+ for(let i=FLQ.length-1;i>=0;i--)if(FLQ[i].t<=now){FL.push(FLQ[i]);FLQ.splice(i,1)}
+ FL=FL.filter(f=>now-f.t<FLASH);
+ for(const f of FL){const a=1-(now-f.t)/FLASH,n=f.n,x=FIT.x+n.x0*s,y=FIT.y+n.y0*s,w=(n.x1-n.x0)*s,h=(n.y1-n.y0)*s;
+  c.fillStyle=hexA(f.c,a*(OPT.sand?.22:.42));c.fillRect(x,y,w,h);c.strokeStyle=hexA(f.c,a*.9);c.lineWidth=1;c.strokeRect(x+.5,y+.5,Math.max(0,w-1),Math.max(0,h-1))}
+ if(OPT.sand&&AC){
+  const M=SOVM;M.a.fill(0);
+  for(const f of FL){const a=clamp(1-(now-f.t)/FLASH),n=f.n,rgb=hexRGB(f.c);
+   const i0=Math.max(0,Math.floor(n.x0/G.w*SOV)),i1=Math.min(SOV,Math.max(i0+1,Math.ceil(n.x1/G.w*SOV))),j0=Math.max(0,Math.floor(n.y0/G.h*SOV)),j1=Math.min(SOV,Math.max(j0+1,Math.ceil(n.y1/G.h*SOV)));
+   for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){const k=j*SOV+i;if(a>M.a[k]){M.a[k]=a;M.r[k]=rgb[0];M.g[k]=rgb[1];M.b[k]=rgb[2]}}}
+  PLATE.drawOverlay(c,FIT.x,FIT.y,FIT.w,FIT.h,M,OPT.sandDim,2);
+ }
+ if(PL.on){
+  const q=((((now-PL.off)/SONG.T)%1)+1)%1;c.strokeStyle='rgba(228,200,140,.9)';c.lineWidth=1.5;c.beginPath();
+  if(SCAN==='xr'||SCAN==='xl'){const x=FIT.x+(SCAN==='xr'?q:1-q)*FIT.w;c.moveTo(x,FIT.y);c.lineTo(x,FIT.y+FIT.h)}
+  else{const y=FIT.y+(SCAN==='yd'?q:1-q)*FIT.h;c.moveTo(FIT.x,y);c.lineTo(FIT.x+FIT.w,y)}
+  c.stroke();
+ }
+}
+
+/* ================= SPECTROGRAM STRIP =================
+   Written at the playhead, one pass wide, so it redraws itself in step with the scanline.
+   Picture band: your image appears here as the song plays. Full: everything up to the top of hearing. Music: the notes. */
+const SPV=[['pic','Picture band'],['full','Full'],['music','Music'],['xy','XY · each voice'],['spectrum','Spectrum'],['waterfall','Waterfall']];
+const SCOPEV={xy:1,spectrum:1,waterfall:1};
+let SPIMG=null,SPX=-1,SPCEIL=-120,SPBUF=null;
+const MAGMA=[[0,0,4],[28,16,68],[79,18,123],[129,37,129],[181,54,122],[229,80,100],[251,135,97],[254,194,135],[252,253,191]];
+const LUT=new Uint32Array(256);for(let i=0;i<256;i++){const x=i/255*(MAGMA.length-1),k=Math.min(MAGMA.length-2,Math.floor(x)),f=x-k,a=MAGMA[k],b=MAGMA[k+1];LUT[i]=(0xFF000000|(Math.round(a[2]+(b[2]-a[2])*f)<<16)|(Math.round(a[1]+(b[1]-a[1])*f)<<8)|Math.round(a[0]+(b[0]-a[0])*f))>>>0}
+function specRange(){
+ const ny=AC?AC.sampleRate/2:24000;
+ if(OPT.spv==='music')return{lo:40,hi:6000,log:true};
+ if(OPT.spv==='full')return{lo:0,hi:ny,log:false};
+ if(AC&&OPT.pic!=='off'){const b=picBand();return{lo:Math.max(0,b.lo-250),hi:Math.min(ny,b.hi+250),log:b.log}}
+ return{lo:15000,hi:Math.min(ny,22000),log:false};
+}
+function specReset(){
+ if(SCOPEV[OPT.spv]){scopeReset();return}
+ const c=$('scv'),w=Math.max(2,Math.round(c.clientWidth*DPR)),h=Math.max(2,Math.round(c.clientHeight*DPR));
+ SPCEIL=-120;c.width=w;c.height=h;SPIMG=c.getContext('2d').createImageData(w,h);new Uint32Array(SPIMG.data.buffer).fill(0xFF000000);SPX=-1;
+ c.getContext('2d').putImageData(SPIMG,0,0);specLabel();
+}
+function specLabel(){
+ const r=specRange(),f=v=>v>=1000?(v/1000).toFixed(1)+'k':Math.round(v)+'';
+ const what=OPT.spv==='pic'?(OPT.pic==='off'?'picture band (picture layer is off)':'picture band · your image draws here as it plays'):OPT.spv==='full'?'full range':'music';
+ $('speclab').textContent='SPECTROGRAM · '+what+' · '+f(r.lo)+'–'+f(r.hi)+' Hz · tap to switch';
+}
+function specDraw(){
+ if(SCOPEV[OPT.spv]){scopeDraw();return}
+ if(!PL.on||!AC||!SPIMG)return;
+ const c=$('scv'),W=SPIMG.width,H=SPIMG.height,u=new Uint32Array(SPIMG.data.buffer);
+ if(!SPBUF||SPBUF.length!==an.frequencyBinCount)SPBUF=new Float32Array(an.frequencyBinCount);
+ an.getFloatFrequencyData(SPBUF);
+ const q=((((AC.currentTime-PL.off)/SONG.T)%1)+1)%1,x=Math.min(W-1,Math.floor(q*W));
+ const r=specRange(),bin=AC.sampleRate/an.fftSize,col=new Float32Array(H);let mx=-200;
+ for(let y=0;y<H;y++){
+  const fr=1-y/(H-1),f=r.log?Math.max(1,r.lo)*Math.pow(r.hi/Math.max(1,r.lo),fr):r.lo+(r.hi-r.lo)*fr,bp=f/bin,i=Math.min(SPBUF.length-2,Math.floor(bp)),t=bp-i;
+  const a0=isFinite(SPBUF[i])?SPBUF[i]:-200,a1=isFinite(SPBUF[i+1])?SPBUF[i+1]:-200,v=a0*(1-t)+a1*t;if(v>mx)mx=v;
+  col[y]=v;
+ }
+ const lvl=OPT.pic==='ghost'?OPT.ghostLvl:OPT.picLvl;
+ if(OPT.spv==='pic'&&OPT.pic!=='off'&&PICUNIT>0&&lvl>0)SPCEIL=20*Math.log10(lvl*PICUNIT*.5)-7;   /* picture band: exact level from the encoder, never shifts */
+ else if(isFinite(mx)&&mx>SPCEIL)SPCEIL=mx;                                                    /* other views: rises to the loudest, never drops mid-pass */
+ const lo=SPCEIL-58;
+ const paint=xx=>{for(let y=0;y<H;y++){const t=Math.pow(clamp((col[y]-lo)/58),1.25);u[y*W+xx]=LUT[t<=0?0:t>=1?255:(t*255)|0]}};
+ if(SPX<0||x===SPX)paint(x);else{let xx=SPX;let g=0;while(xx!==x&&g<W){xx=(xx+1)%W;paint(xx);g++}}
+ SPX=x;
+ const g2=c.getContext('2d');g2.putImageData(SPIMG,0,0);
+ g2.fillStyle='rgba(228,200,140,.85)';g2.fillRect(x+1,0,Math.max(1,DPR),H);
+}
+
+
+/* ================= SCOPE VIEWS (ported from ALPHA SYNTH) =================
+   XY: the voice against itself a few samples later, so a pure tone draws a circle and its shape twists with pitch and harmonics.
+   One XY per voice, each fed only by that voice. SPECTRUM and WATERFALL read the whole mix. Hold the strip for phosphor trails. */
+let anS=null,SC_T=null,SC_F=null,SC_PERSIST=false;const VAN=[],VPK=new Float32Array(5).fill(.05);
+try{SC_PERSIST=localStorage.getItem('imageSongPersist')==='1'}catch(e){}
+const SPEC_BARS=64,WF_ROWS=40,WF_PTS=120,specPk=new Float32Array(SPEC_BARS);let specBins=null,specN=0,wfBuf=[],wfHead=0;
+const scRGB=h=>{const n=parseInt(h.slice(1),16);return{r:n>>16,g:(n>>8)&255,b:n&255}};
+const scRGBA=(c,a)=>'rgba('+(c.r|0)+','+(c.g|0)+','+(c.b|0)+','+a+')';
+function scopeCol(){return GLOW.on&&GLOW.rgb?GLOW.rgb:scRGB('#d4a574')}
+function scopeCtx(){
+ const c=$('scv'),w=Math.max(2,Math.round(c.clientWidth*DPR)),h=Math.max(2,Math.round(c.clientHeight*DPR));
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+ const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);return{g,w:w/DPR,h:h/DPR};
+}
+function scopeReset(){
+ const {g,w,h}=scopeCtx();g.fillStyle='#000';g.fillRect(0,0,w,h);SPIMG=null;wfBuf=[];wfHead=0;specPk.fill(0);
+ const m=OPT.spv;
+ $('speclab').textContent=(m==='xy'?'XY · one per voice · a pure tone draws a circle':m==='spectrum'?'SPECTRUM · the whole mix':'WATERFALL · the whole mix')
+  +(m!=='xy'?'':SC_PERSIST?' · trails on (hold to turn off)':' · hold for trails')+' · tap to switch';
+}
+function scTrig(b){for(let i=1;i<b.length-1;i++)if(b[i-1]<0&&b[i]>=0)return i;return 0}
+function specEnsure(){
+ if(specBins&&specN===SC_F.length)return;specN=SC_F.length;specBins=[];const nyq=AC.sampleRate/2,lo=20,hi=Math.min(nyq,16000);
+ for(let i=0;i<SPEC_BARS;i++){const f0=lo*Math.pow(hi/lo,i/SPEC_BARS),f1=lo*Math.pow(hi/lo,(i+1)/SPEC_BARS),b0=clamp(Math.floor(f0/nyq*specN),0,specN-1),b1=clamp(Math.max(b0+1,Math.ceil(f1/nyq*specN)),1,specN);specBins.push([b0,b1])}
+}
+function scopeDraw(){
+ const {g:c,w,h}=scopeCtx(),m=OPT.spv,vc=scopeCol();
+ if(SC_PERSIST&&m==='xy'){c.fillStyle='rgba(0,0,0,0.28)';c.fillRect(0,0,w,h)}else{c.fillStyle='#000';c.fillRect(0,0,w,h)}
+ if(!AC||!anS){c.fillStyle='rgba(230,225,216,.35)';c.font='10px ui-monospace,Menlo,monospace';c.textAlign='center';c.fillText('press Play',w/2,h/2+4);c.textAlign='left';return}
+ if(!SC_T)SC_T=new Float32Array(2048);if(!SC_F)SC_F=new Uint8Array(anS.frequencyBinCount);
+ const stroke=(col,build,lw)=>{c.lineJoin='round';c.lineCap='round';c.strokeStyle=scRGBA(col,.16);c.lineWidth=lw+3;c.beginPath();build();c.stroke();c.strokeStyle=scRGBA(col,1);c.lineWidth=lw;c.beginPath();build();c.stroke()};
+ if(m==='xy'){
+  const n=VOICES.length,cw=w/n,top=14;
+  VOICES.forEach((V,i)=>{
+   const a=VAN[i],col=scRGB(V.color),cx=cw*(i+.5),cy=top+(h-top)/2,sc=Math.min(cw,h-top)*.44;
+   c.strokeStyle=scRGBA(col,.18);c.lineWidth=1;c.beginPath();c.moveTo(cx-sc,cy);c.lineTo(cx+sc,cy);c.moveTo(cx,cy-sc);c.lineTo(cx,cy+sc);c.stroke();
+   c.fillStyle=scRGBA(col,MUTE[V.id]?.3:.8);c.font='9px ui-monospace,Menlo,monospace';c.fillText(V.name,cw*i+4,top+8);
+   if(!a)return;a.getFloatTimeDomainData(SC_T);
+   let pk=0;for(let k=0;k<SC_T.length;k++){const v=Math.abs(SC_T[k]);if(v>pk)pk=v}
+   VPK[i]=Math.max(pk,VPK[i]*.96,.02);const k=1/VPK[i];   /* each voice fills its own box, loud or quiet */
+   if(pk<.0005)return;
+   const lag=32,N=Math.min(1100,SC_T.length-lag);
+   stroke(col,()=>{for(let j=0;j<N;j++){const x=cx+SC_T[j]*k*sc,y=cy-SC_T[j+lag]*k*sc;j?c.lineTo(x,y):c.moveTo(x,y)}},1.4);
   });
+ }else if(m==='spectrum'){
+  anS.getByteFrequencyData(SC_F);specEnsure();const bw=w/SPEC_BARS,hh=(h-16)*.94;
+  for(let i=0;i<SPEC_BARS;i++){const b=specBins[i];let sm=0;for(let k=b[0];k<b[1];k++)sm+=SC_F[k];const mg=(sm/(b[1]-b[0]))/255;
+   specPk[i]=Math.max(mg,specPk[i]-.01);const bh=mg*hh;c.fillStyle=scRGBA(vc,(.26+mg*.74).toFixed(3));c.fillRect(i*bw,h-bh,bw*.82,bh);
+   if(specPk[i]>.02){c.fillStyle='rgba(184,195,211,0.55)';c.fillRect(i*bw,h-specPk[i]*hh-2,bw*.82,1.5)}}
+  c.fillStyle='rgba(127,139,160,0.8)';c.font='9px ui-monospace,Menlo,monospace';c.textBaseline='bottom';c.textAlign='center';
+  [100,1000,10000].forEach(fq=>{const x=Math.log(fq/20)/Math.log(Math.min(AC.sampleRate/2,16000)/20)*w;c.fillText(fq>=1000?(fq/1000)+'k':fq,x,h-1)});c.textAlign='left';c.textBaseline='alphabetic';
+ }else{
+  anS.getFloatTimeDomainData(SC_T);const nn=SC_T.length,st=scTrig(SC_T),vis=Math.max(256,(nn/2)|0),row=new Float32Array(WF_PTS);
+  let gpk=.02;for(let i=0;i<nn;i++){const v=Math.abs(SC_T[i]);if(v>gpk)gpk=v}
+  for(let i=0;i<WF_PTS;i++){let mx=0;const b=Math.floor(i*vis/WF_PTS),e=Math.max(b+1,Math.floor((i+1)*vis/WF_PTS));for(let j=b;j<e;j++){const v=SC_T[(st+j)%nn];if(Math.abs(v)>Math.abs(mx))mx=v}row[i]=mx/gpk}
+  if(wfBuf.length<WF_ROWS)wfBuf.push(row);else{wfBuf[wfHead]=row;wfHead=(wfHead+1)%WF_ROWS}
+  const n=wfBuf.length,horizon=h*.16,depth=h*.62,amp=h*.20;
+  for(let q=0;q<n;q++){const r=wfBuf[(wfHead+q)%n],t=q/(n-1||1),persp=.42+.58*t,baseY=horizon+depth*t,x0=w/2-(w*.46)*persp,span=(w*.92)*persp;
+   const build=()=>{for(let i=0;i<WF_PTS;i++){const x=x0+(i/(WF_PTS-1))*span,y=baseY-r[i]*amp*persp;i?c.lineTo(x,y):c.moveTo(x,y)}};
+   c.beginPath();build();c.lineTo(x0+span,baseY+amp);c.lineTo(x0,baseY+amp);c.closePath();c.fillStyle='rgba(0,0,0,'+(.55+.45*t).toFixed(2)+')';c.fill();
+   c.strokeStyle=scRGBA(vc,(.16+.84*t*t).toFixed(3));c.lineWidth=.7+1.5*t;c.lineJoin='round';c.beginPath();build();c.stroke()}
+ }
+}
+function togglePersist(){SC_PERSIST=!SC_PERSIST;try{localStorage.setItem('imageSongPersist',SC_PERSIST?'1':'0')}catch(e){}scopeReset();hud(SC_PERSIST?'Scope trails on':'Scope trails off')}
+
+/* ================= GLOW (ported from ALPHA SYNTH) =================
+   The picture's most vivid colour, held in a muted band (never neon), spilled softly around the panels. Look only: the sound is untouched. */
+const GLOW={on:true,rgb:null};
+try{if(localStorage.getItem('imageSongGlow')==='off')GLOW.on=false}catch(e){}
+function glRGB2HSL(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s,l=(mx+mn)/2;
+ if(mx===mn){h=0;s=0}else{const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6}return[h,s,l]}
+function glHSL2RGB(h,s,l){if(s===0){const v=l*255;return[v,v,v]}const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;
+ const hk=t=>{if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<.5)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p};return[hk(h+1/3)*255,hk(h)*255,hk(h-1/3)*255]}
+function glowFromImage(){
+ if(!RAW){GLOW.rgb=null;return}const px=RAW.d;
+ let r=0,g=0,b=0,ws=0,bestS=-1,br=180,bg=160,bb=120;
+ for(let i=0;i<px.length;i+=16){const R=px[i],G2=px[i+1],B=px[i+2],mx=Math.max(R,G2,B),mn=Math.min(R,G2,B),sat=mx?(mx-mn)/mx:0,v=mx/255;
+  if(sat>bestS){bestS=sat;br=R;bg=G2;bb=B}
+  if(sat>.42&&v>.22){const w=sat*sat*v;r+=R*w;g+=G2*w;b+=B*w;ws+=w}}
+ let R,G2,B;if(ws>0){R=r/ws;G2=g/ws;B=b/ws}else{R=br;G2=bg;B=bb}
+ let [h,s,l]=glRGB2HSL(R,G2,B);s=clamp(s,.45,.72);l=clamp(l*1.02+.05,.5,.66);
+ const [a,c,d]=glHSL2RGB(h,s,l);GLOW.rgb={r:a,g:c,b:d};
+}
+function applyGlow(){
+ const st=document.documentElement.style,c=GLOW.on&&GLOW.rgb?GLOW.rgb:null;
+ if(c){const s=(c.r|0)+','+(c.g|0)+','+(c.b|0);st.setProperty('--glow','rgba('+s+',0.16)');st.setProperty('--glowEdge','rgba('+s+',0.30)');st.setProperty('--glowFill','rgba('+s+',0.07)')}
+ else{st.setProperty('--glow','transparent');st.setProperty('--glowEdge','transparent');st.setProperty('--glowFill','transparent')}
 }
 
-// ═══════════════════════════════════════════════════════════════════
-//  RENDER LOOP
-// ═══════════════════════════════════════════════════════════════════
-function loop(ts){
-  requestAnimationFrame(loop);
-
-  frames++;
-  if(ts-lastFpsTime>=1000){
-    fpsEl.textContent=Math.round(frames*1000/(ts-lastFpsTime))+' fps';
-    frames=0; lastFpsTime=ts;
-  }
-
-  // upload video frame → TEXTURE0
-  if(noiseActive){
-    pushNoise(ts*.001);
-  } else if(!frozen && video.readyState>=video.HAVE_ENOUGH_DATA){
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D,videoTex);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,video);
-  }
-
-  // clear
-  gl.clearColor(0.003,0.003,0.010,1);
-  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-
-  // draw
-  gl.useProgram(prog);
-  gl.bindVertexArray(vao);
-
-  // bind textures
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,videoTex);
-  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,accumTex);
-
-  // matrix
-  const P  =persp(55*Math.PI/180,canvas.width/canvas.height,.1,2000);
-  const MV =mkMV(rotX,rotY,-zoom);
-  const MVP=mul(P,MV);
-
-  gl.uniformMatrix4fv(uMvp,false,MVP);
-  gl.uniform1i(uVideo,    0);
-  gl.uniform1i(uAccum,    1);
-  gl.uniform2f(uTexel,    1/640, 1/480);
-  gl.uniform2f(uRes,      canvas.width, canvas.height);
-  gl.uniform1f(uDepth,    depthGain);
-  gl.uniform1f(uPtsize,   ptSize);
-  gl.uniform1f(uBands,    bands);
-  gl.uniform1f(uSnap,     snap);
-  gl.uniform1f(uEth,      eth);
-  gl.uniform1f(uEbo,      ebo);
-  gl.uniform1f(uDecay,    decay);
-  gl.uniform1f(uTmix,     tmix);
-  gl.uniform1i(uColorMode,colorMode);
-  gl.uniform1i(uSobel,    flags.sobel    ?1:0);
-  gl.uniform1i(uQu8bit,   flags.qu8bit   ?1:0);
-  gl.uniform1i(uTemporal, flags.temporal ?1:0);
-
-  gl.drawArrays(gl.POINTS,0,GRID*GRID);
-  gl.bindVertexArray(null);
-
-  // temporal: snapshot this frame → accumTex for next frame
-  if(flags.temporal) captureAccum();
+/* ================= RECORD TO WAV =================  WAV keeps the hidden picture; MP3/AAC usually cut it off above 16 kHz */
+const REC={on:false,L:[],R:[],n:0,node:null,sink:null,ready:false,start:0};
+const TAP_SRC=`class Tap extends AudioWorkletProcessor{constructor(){super();this.l=new Float32Array(4096);this.r=new Float32Array(4096);this.k=0}
+process(i){const a=i[0];if(!a||!a[0])return true;const L=a[0],R=a[1]||a[0];for(let j=0;j<L.length;j++){this.l[this.k]=L[j];this.r[this.k]=R[j];if(++this.k===4096){this.port.postMessage([this.l,this.r],[this.l.buffer,this.r.buffer]);this.l=new Float32Array(4096);this.r=new Float32Array(4096);this.k=0}}return true}}
+registerProcessor('img-song-tap',Tap);`;
+async function recWire(){
+ REC.sink=AC.createGain();REC.sink.gain.value=0;REC.sink.connect(AC.destination);
+ const onData=(l,r)=>{if(!REC.on)return;REC.L.push(l);REC.R.push(r);REC.n+=l.length;if(REC.n>AC.sampleRate*300)recStop()};
+ try{
+  const url=URL.createObjectURL(new Blob([TAP_SRC],{type:'application/javascript'}));await AC.audioWorklet.addModule(url);URL.revokeObjectURL(url);
+  REC.node=new AudioWorkletNode(AC,'img-song-tap',{numberOfInputs:1,numberOfOutputs:1,channelCount:2,channelCountMode:'explicit'});
+  REC.node.port.onmessage=e=>onData(e.data[0],e.data[1]);
+ }catch(err){
+  const sp=AC.createScriptProcessor(4096,2,1);sp.onaudioprocess=ev=>{const b=ev.inputBuffer;onData(new Float32Array(b.getChannelData(0)),new Float32Array(b.numberOfChannels>1?b.getChannelData(1):b.getChannelData(0)))};REC.node=sp;
+ }
+ mst.connect(REC.node);REC.node.connect(REC.sink);REC.ready=true;
+}
+async function recStart(){
+ if(!SONG){hud('Load an image first');return}
+ if(!initAudio())return;
+ if(!PL.on)await play();
+ if(!REC.ready){let g=0;while(!REC.ready&&g++<40)await new Promise(r=>setTimeout(r,50))}
+ if(!REC.ready){hud('Recording is not available in this browser');return}
+ REC.L=[];REC.R=[];REC.n=0;REC.on=true;REC.start=performance.now();$('rec').classList.add('rec');$('rec').textContent='■ Rec';hud();
+}
+function recStop(){
+ if(!REC.on)return;REC.on=false;$('rec').classList.remove('rec');$('rec').textContent='● Rec';
+ const n=REC.n;if(n<AC.sampleRate*.3){hud('Too short to save');return}
+ const sr=AC.sampleRate,buf=new ArrayBuffer(44+n*4),dv=new DataView(buf),ws=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i))};
+ ws(0,'RIFF');dv.setUint32(4,36+n*4,true);ws(8,'WAVE');ws(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,2,true);
+ dv.setUint32(24,sr,true);dv.setUint32(28,sr*4,true);dv.setUint16(32,4,true);dv.setUint16(34,16,true);ws(36,'data');dv.setUint32(40,n*4,true);
+ let o=44;for(let c=0;c<REC.L.length;c++){const l=REC.L[c],r=REC.R[c];for(let i=0;i<l.length;i++){const a=clamp(l[i],-1,1),b=clamp(r[i],-1,1);dv.setInt16(o,a<0?a*32768:a*32767,true);dv.setInt16(o+2,b<0?b*32768:b*32767,true);o+=4}}
+ REC.L=[];REC.R=[];
+ const name='image_song_'+(FNAME||'image').replace(/\.[^.]+$/,'').replace(/[^\w-]+/g,'_').slice(0,32)+'.wav';
+ saveWav(new Blob([buf],{type:'audio/wav'}),name);hud('Saved '+(n/sr).toFixed(1)+' s WAV');
+}
+function saveWav(blob,name){
+ if(IOS&&typeof File==='function'&&navigator.canShare&&navigator.share){
+  const f=new File([blob],name,{type:'audio/wav'});let ok=false;try{ok=navigator.canShare({files:[f]})}catch(e){}
+  if(ok){navigator.share({files:[f],title:name}).catch(err=>{if(!err||err.name!=='AbortError')hud('Share failed — try again from Safari')});return}
+ }
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
 }
 
-// ═══════════════════════════════════════════════════════════════════
-//  BOOT
-// ═══════════════════════════════════════════════════════════════════
-document.getElementById('start-btn').addEventListener('click',async()=>{
-  document.getElementById('start-screen').style.display='none';
-  await init();
-  await startCam();
+/* ================= UI ================= */
+let HUDMSG='',HUDT=0;
+function hud(msg){
+ if(msg){HUDMSG=msg;HUDT=performance.now()+2200}
+ let s;
+ if(HUDMSG&&performance.now()<HUDT)s=HUDMSG;
+ else if(!SONG)s='Load an image';
+ else{
+  const S=SONG,key=NOTE[S.root]+' '+SCALES[S.mode][0];
+  if(PL.on){const sec=PL.cur.sec;s=`${key} · ${S.bpm} bpm · pass ${PL.pass+1} · ${sec.name}: ${VOICES.filter(V=>sec.voices.has(V.id)).map(V=>V.name.toLowerCase()).join(' ')}`}
+  else{let nb=0;for(const k in TREES)nb+=TREES[k].nodes.length;s=`${key} · ${S.bpm} bpm · ${S.bars} bars · ${nb} blocks · Play, or tap a block to hear it`}
+  if(REC.on)s='● REC '+((performance.now()-REC.start)/1000).toFixed(1)+'s · '+s;
+ }
+ $('hud').textContent=s;
+}
+const TABS=[['read','Reading'],['voices','Voices'],['pic','Picture']];
+let TAB='read',DECK=true;
+function renderTabs(){$('tabs').innerHTML=TABS.map(([k,l])=>`<div class="tb ${TAB===k&&DECK?'on':''}" data-tab="${k}">${l}</div>`).join('')+`<div class="tb fold" data-fold="1">${DECK?'▾':'▴'}</div>`}
+const bar=(l,v)=>{const p=Math.round(clamp(v)*100);return`<div class="bar"><span>${l}</span><div class="t"><div class="f" style="width:${p}%"></div></div><b>${p}</b></div>`};
+const rng=(id,l,min,max,step,v,fmt)=>`<div class="c"><div class="l"><span>${l}</span><i data-v="${id}">${fmt?fmt(v):v}</i></div><input type="range" data-id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"></div>`;
+const segB=(grp,opts,cur)=>`<div class="seg">${opts.map(([v,l])=>`<div class="b ${cur===v?'on':''}" data-seg="${grp}" data-val="${v}">${l}</div>`).join('')}</div>`;
+function renderPane(){
+ const p=$('pane');let h='';
+ if(TAB==='read'){
+  if(!G)h='<div class="hint">Load an image with the Image button at the top.</div>';
+  else{
+   h+=`<div class="bars">${bar('bright',G.bright)}${bar('colour',clamp(G.colorful*4))}${bar('contrast',G.contrast)}${bar('edges',clamp(G.edge*8))}${bar('texture',G.texture)}${bar('warm',G.warm)}</div>`;
+   h+='<h3>WHAT THE IMAGE DECIDED</h3>'+LOG.map(l=>`<div class="ln">${l}</div>`).join('');
+   h+=`<div class="ln">Form: <b>${OPT.form==='build'?'Intro → Build → Full → Breakdown':'all voices every pass'}</b> · ${SONG.calm>.6?'calm picture, starts on the pad':SONG.busy>.55||SONG.harsh>.55?'busy picture, starts on the drums':'starts on pad and bass'}</div>`;
+   h+='<div class="hint">Every pass rests what it just played and brings the lead\'s strongest phrase back on the pluck, so passes don\'t repeat.</div>';
+  }
+ }else if(TAB==='voices'){
+  h+='<div class="hint">Each voice reads the picture through its own lens. Tap a name to open its settings · On/Off mutes.</div>';
+  for(const V of VOICES){const n=TREES?TREES[V.ch].nodes.length:0,op=OPENV===V.id;
+   h+=`<div class="vr"><div class="nm" data-open="${V.id}" style="--c:${V.color};cursor:pointer"><b>${op?'▾':'▸'} ${V.name} <small>· ${V.lens}${n?' · '+n+' blocks':''}</small></b><small>${V.role}</small></div><div class="b ${MUTE[V.id]?'':'on'}" data-mute="${V.id}">${MUTE[V.id]?'Off':'On'}</div>${rng('lvl.'+V.id,'Level',0,1,.01,OPT.lvl[V.id],v=>Math.round(v*100))}</div>`;
+   if(op)h+=`<div class="vx" style="--c:${V.color}">${voicePane(V)}</div>`}
+  h+='<div class="g2">'+rng('dens','Density × (image sets the base)',.3,2,.05,OPT.dens,v=>(+v).toFixed(2))+rng('feel','Feel × (image sets the base)',0,2,.05,OPT.feel,v=>(+v).toFixed(2))+'</div>';
+  h+='<h3>FORM</h3>'+segB('form',[['build','Builds (image orders it)'],['all','All voices every pass']],OPT.form);
+ }else if(TAB==='pic'){
+  h+='<h3>PICTURE INSIDE THE SONG</h3>'+segB('pic',[['hidden','Hidden 18–21 kHz'],['ghost','Ghost (audible)'],['off','Off']],OPT.pic);
+  h+='<div class="g2">'+rng('picLvl','Hidden level',0,1,.01,OPT.picLvl,v=>Math.round(v*100))+rng('ghostLvl','Ghost level',0,.6,.01,OPT.ghostLvl,v=>Math.round(v*100))+'</div>';
+  h+='<div class="hint">Hidden: near-silent tones that draw your image in the spectrogram. Record a WAV and Spectro Art can read the picture back out of the song. MP3/AAC usually cut above 16 kHz, so keep it WAV.</div>';
+  h+='<h3>STRIP UNDER THE IMAGE</h3>'+segB('spv',SPV,OPT.spv);
+  h+='<div class="hint">Tap the strip to switch views. In XY, hold it for trails.</div>';
+  h+='<h3>GLOW</h3>'+segB('glow',[['1','On · the picture\'s colour'],['0','Off']],GLOW.on?'1':'0');
+  h+='<h3>SAND ON THE IMAGE</h3>'+segB('sand',[['1','On'],['0','Off']],OPT.sand?'1':'0');
+  h+='<div class="g2">'+rng('sandDrive','How hard notes shake it',.1,1,.01,OPT.sandDrive,v=>Math.round(v*100))+rng('sandDim','Sand outside sounding blocks',0,.6,.01,OPT.sandDim,v=>Math.round(v*100))+'</div>';
+  h+='<div class="hint">The sand only watches: it moves to the notes but never changes them.</div>';
+ }
+ p.innerHTML=h;
+}
+function layout(){
+ const H=window.innerHeight;$('deck').style.height=(DECK?Math.max(120,Math.round(H*.3)):26)+'px';$('pane').style.display=DECK?'block':'none';
+ renderTabs();requestAnimationFrame(()=>{drawBase();specReset()});
+}
+$('tabs').addEventListener('click',e=>{
+ if(e.target.closest('[data-fold]')){DECK=!DECK;layout();return}
+ const t=e.target.closest('[data-tab]');if(!t)return;
+ if(TAB===t.dataset.tab&&DECK)DECK=false;else{TAB=t.dataset.tab;DECK=true}
+ layout();renderPane();$('pane').scrollTop=0;
 });
+$('pane').addEventListener('input',e=>{
+ const id=e.target.dataset&&e.target.dataset.id;if(!id)return;const v=+e.target.value;
+ if(id.startsWith('lvl.'))OPT.lvl[id.slice(4)]=v;else OPT[id]=v;
+ const ro=$('pane').querySelector(`[data-v="${id}"]`);if(ro)ro.textContent=id==='dens'||id==='feel'?v.toFixed(2):Math.round(v*100);
+ applyMix();
+ if((id==='dens'||id==='feel')&&PL.on)PL.next=null;          /* takes effect from the next pass */
+});
+$('pane').addEventListener('click',async e=>{
+ const op=e.target.closest('[data-open]');if(op){OPENV=OPENV===op.dataset.open?null:op.dataset.open;renderPane();return}
+ const m=e.target.closest('[data-mute]');if(m){MUTE[m.dataset.mute]=!MUTE[m.dataset.mute];applyMix();renderPane();return}
+ const s=e.target.closest('[data-seg]');if(!s)return;const g=s.dataset.seg,v=s.dataset.val;
+ if(g==='form'){OPT.form=v;if(PL.on)PL.next=null}
+ else if(g==='spv'){OPT.spv=v;specReset()}
+ else if(g==='sand'){OPT.sand=v==='1'}
+ else if(g==='glow'){GLOW.on=v==='1';try{localStorage.setItem('imageSongGlow',GLOW.on?'on':'off')}catch(e){}applyGlow()}
+ else if(g==='pic'){OPT.pic=v;if(AC){applyMix();if(v!=='off'&&SONG){stopPicture();await encodePicture();if(PL.on){const T=SONG.T,now=AC.currentTime,into=((now-PL.off)%T+T)%T;const src=AC.createBufferSource();src.buffer=PICBUF;src.connect(picG);src.start(now,into);PICSRC.push(src)}}else stopPicture()}specReset()}
+ renderPane();
+});
+{let lpT=null,held=false;const sv=$('scv');
+ sv.addEventListener('pointerdown',()=>{held=false;clearTimeout(lpT);lpT=setTimeout(()=>{held=true;if(OPT.spv==='xy')togglePersist()},500)});
+ const end=()=>{clearTimeout(lpT)};sv.addEventListener('pointerup',end);sv.addEventListener('pointercancel',end);
+ sv.addEventListener('click',()=>{if(held){held=false;return}const i=SPV.findIndex(x=>x[0]===OPT.spv);OPT.spv=SPV[(i+1)%SPV.length][0];specReset();if(TAB==='pic')renderPane()});}
+$('play').addEventListener('click',()=>{PL.on?stop():play()});
+$('rec').addEventListener('click',()=>{REC.on?recStop():recStart()});
+$('snap').addEventListener('click',()=>{
+ const a=$('cv'),b=$('ov'),s=$('scv'),c=document.createElement('canvas');c.width=a.width;c.height=a.height+s.height*(a.width/s.width);
+ const x=c.getContext('2d');x.fillStyle='#060507';x.fillRect(0,0,c.width,c.height);x.drawImage(a,0,0);x.drawImage(b,0,0);x.drawImage(s,0,a.height,a.width,c.height-a.height);
+ $('snapImg').src=c.toDataURL('image/png');$('snapOv').style.display='flex';
+});
+$('snapOv').addEventListener('click',e=>{if(e.target.id!=='snapImg')$('snapOv').style.display='none'});
+$('file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)loadFile(f)});
+
+/* tap a block to hear the note it would play */
+let tapAt=null;
+$('stage').addEventListener('pointerdown',e=>{tapAt={x:e.clientX,y:e.clientY}});
+$('stage').addEventListener('pointerup',e=>{
+ if(!tapAt||Math.hypot(e.clientX-tapAt.x,e.clientY-tapAt.y)>8||!FIT||!SONG){tapAt=null;return}tapAt=null;
+ const r=$('stage').getBoundingClientRect(),x=(e.clientX-r.left-FIT.x)/FIT.s,y=(e.clientY-r.top-FIT.y)/FIT.s;
+ if(x<0||y<0||x>=G.w||y>=G.h||!initAudio())return;
+ let best=null,bv=null;
+ for(const V of VOICES){if(MUTE[V.id])continue;let hit=null;for(const n of TREES[V.ch].nodes)if(x>=n.x0&&x<n.x1&&y>=n.y0&&y<n.y1&&n.depth>=2)hit=n;
+  if(hit&&(!best||(hit.x1-hit.x0)*(hit.y1-hit.y0)<(best.x1-best.x0)*(best.y1-best.y0))){best=hit;bv=V}}
+ if(!best)return;
+ const S=SONG,k=Math.min(S.NS-1,Math.floor(span(best)[0]*S.NS)),ch=S.chords[k],t=AC.currentTime+.01;let ev;
+ if(bv.id==='perc'){const c=cross(best);ev={v:4,kind:c<.34?'k':c<.67?'s':'h',vel:.8,tp:best.lum,pan:0,dur:.2,n:best}}
+ else if(bv.id==='pad')ev={v:1,m:ch.offs.map(o=>{let m=48+S.root+o;while(m>74)m-=12;return m}),vel:.6,dur:1.2,cut:flerp(320,4200,best.lum),pan:0,n:best};
+ else if(bv.id==='bass'){let m=36+S.root+ch.offs[0];while(m>47)m-=12;ev={v:0,m:[m],vel:.8,dur:.5,cut:500,pan:0,n:best}}
+ else if(bv.id==='lead')ev={v:2,m:[nearPc(degMidi(Math.round(cross(best)*3.5*S.L),48),ch.pcs)],vel:.7,dur:.45,cut:flerp(900,6500,best.lum),pan:0,n:best};
+ else ev={v:3,m:[60+12*Math.floor(best.lum*2.99)+S.root+ch.offs[Math.min(ch.offs.length-1,Math.floor(best.lum*ch.offs.length))]],vel:.7,dur:.25,cut:3000,pan:0,n:best};
+ fire(ev,t);hud(`${bv.name} · reads ${bv.lens} · block ${best.x1-best.x0}×${best.y1-best.y0}`);
+});
+
+/* ================= LOAD ================= */
+
+/* ================= SOUNDFONT (.sf2) =================
+   The parser and player from QUADTREE_SONIC, unchanged. A SoundFont only changes WHICH instrument a voice plays;
+   the notes, timing and everything the reader decides stay exactly the same. */
+let SF=null;const SFAUTO=[null,null,null,null,null];
+const VSOUND={bass:'synth',pad:'synth',lead:'synth',pluck:'synth',perc:'synth'};   /* synth = v1's sound */
+function parseSF2(buf){
+ const dv=new DataView(buf),u8=new Uint8Array(buf),tag=o=>String.fromCharCode(u8[o],u8[o+1],u8[o+2],u8[o+3]);
+ if(buf.byteLength<12||tag(0)!=='RIFF'||tag(8)!=='sfbk')throw new Error('not an SF2 file');
+ const ch={};
+ (function walk(o,end){while(o+8<=end){const id=tag(o),sz=dv.getUint32(o+4,true),d=o+8;if(id==='LIST')walk(d+4,Math.min(end,d+sz));else ch[id]={o:d,n:sz};o=d+sz+(sz&1)}})(12,buf.byteLength);
+ if(ch.ifil&&dv.getUint16(ch.ifil.o,true)>=3)throw new Error('SF3 (compressed) is not supported, use an SF2');
+ if(!ch.smpl)throw new Error('no sample data');
+ const nm=o=>{let t='';for(let i=0;i<20&&u8[o+i];i++)t+=String.fromCharCode(u8[o+i]);return t.trim()};
+ const tb=(id,sz,fn)=>{const c=ch[id];if(!c)throw new Error('missing '+id);const a=[];for(let i=0;i+sz<=c.n;i+=sz)a.push(fn(c.o+i));return a};
+ const gen=o=>({op:dv.getUint16(o,true),lo:u8[o+2],hi:u8[o+3],v:dv.getInt16(o+2,true)});
+ const ph=tb('phdr',38,o=>({name:nm(o),preset:dv.getUint16(o+20,true),bank:dv.getUint16(o+22,true),bag:dv.getUint16(o+24,true)}));
+ const pb=tb('pbag',4,o=>dv.getUint16(o,true)),pg=tb('pgen',4,gen);
+ const ins=tb('inst',22,o=>({name:nm(o),bag:dv.getUint16(o+20,true)}));
+ const ib=tb('ibag',4,o=>dv.getUint16(o,true)),ig=tb('igen',4,gen);
+ const sh=tb('shdr',46,o=>({name:nm(o),start:dv.getUint32(o+20,true),end:dv.getUint32(o+24,true),ls:dv.getUint32(o+28,true),le:dv.getUint32(o+32,true),rate:dv.getUint32(o+36,true),root:u8[o+40],corr:dv.getInt8(o+41)}));
+ const len=Math.floor(ch.smpl.n/2),data=ch.smpl.o%2?new Int16Array(buf.slice(ch.smpl.o,ch.smpl.o+len*2)):new Int16Array(buf,ch.smpl.o,len);
+ const bags=(bg,gn,i0,i1)=>{const zs=[];for(let b=i0;b<i1;b++){const g0=bg[b],g1=b+1<bg.length?bg[b+1]:gn.length,z={};for(let k=g0;k<g1;k++)z[gn[k].op]=gn[k];zs.push(z)}return zs};
+ const presets=ph.slice(0,-1),cache={};
+ const zones=pi=>{
+  if(cache[pi])return cache[pi];
+  const out=[],pz=bags(pb,pg,ph[pi].bag,ph[pi+1].bag);let gl={};
+  pz.forEach((z,zi)=>{
+   if(!z[41]){if(zi===0)gl=z;return}
+   const ii=z[41].v;if(!ins[ii]||!ins[ii+1])return;
+   const iz=bags(ib,ig,ins[ii].bag,ins[ii+1].bag);let igl={};
+   iz.forEach((q,qi)=>{
+    if(!q[53]){if(qi===0)igl=q;return}
+    const iv=(op,d)=>(q[op]||igl[op]||{v:d}).v,pv=op=>(z[op]||gl[op]||{v:0}).v;
+    const rg=op=>{const a=q[op]||igl[op],b=z[op]||gl[op];let lo=a?a.lo:0,hi=a?a.hi:127;if(b){lo=Math.max(lo,b.lo);hi=Math.min(hi,b.hi)}return[lo,hi]};
+    const kr=rg(43),vr=rg(44);
+    out.push({lo:kr[0],hi:kr[1],vlo:vr[0],vhi:vr[1],s:q[53].v,root:iv(58,-1),coarse:iv(51,0)+pv(51),fine:iv(52,0)+pv(52),scale:iv(56,100),att:iv(48,0)+pv(48),pan:iv(17,0)+pv(17),mode:iv(54,0),a:iv(34,-12000)+pv(34),h:iv(35,-12000)+pv(35),d:iv(36,-12000)+pv(36),sus:Math.max(0,iv(37,0)+pv(37)),r:iv(38,-12000)+pv(38)});
+   });
+  });
+  return cache[pi]=out;
+ };
+ return{presets,zones,sh,data,gm:presets.filter(p=>p.bank===0).length>=100,bufc:new Map(),name:''};
+}
+function sfBuf(si){
+ let b=SF.bufc.get(si);if(b)return b;
+ const h=SF.sh[si];if(!h||h.end<=h.start||h.end>SF.data.length)return null;
+ const n=h.end-h.start,rate=clamp(h.rate||44100,8000,96000),ab=AC.createBuffer(1,n,rate),d=ab.getChannelData(0);
+ for(let i=0;i<n;i++)d[i]=SF.data[h.start+i]/32768;
+ b={b:ab,rate,k:(h.rate||44100)/rate};SF.bufc.set(si,b);return b;
+}
+function sfPlay(V,e,t,z,m,dur,ctr){
+ const sh=SF.sh[z.s],bf=sfBuf(z.s);if(!bf)return null;
+ const root=z.root>=0?z.root:sh.root,semis=(m-root)*z.scale/100+z.coarse+(z.fine+sh.corr)/100;
+ const src=AC.createBufferSource();src.buffer=bf.b;src.playbackRate.value=Math.pow(2,semis/12)*bf.k;
+ if(z.mode&1){src.loop=true;src.loopStart=(sh.ls-sh.start)/bf.rate;src.loopEnd=(sh.le-sh.start)/bf.rate}
+ const tc=x=>Math.pow(2,x/1200),atk=Math.max(.003,tc(z.a)),hold=tc(z.h),dec=Math.max(.02,tc(z.d)),sus=Math.max(.0001,Math.pow(10,-z.sus/200)),rel=clamp(tc(z.r),.08,4);
+ const peak=e.vel*Math.pow(10,-clamp(z.att,0,960)/200)*.7/Math.sqrt(ctr),end=t+Math.max(dur,atk+.03),env=AC.createGain(),ga=env.gain;
+ ga.setValueAtTime(.0001,t);ga.linearRampToValueAtTime(peak,t+atk);let lvl=peak;
+ const td=t+atk+hold;if(end>td){ga.setValueAtTime(peak,td);const dd=Math.min(end-td,dec);lvl=Math.max(.0001,peak*Math.pow(sus,dd/dec));ga.exponentialRampToValueAtTime(lvl,td+dd)}
+ ga.setValueAtTime(lvl,end);ga.setTargetAtTime(0,end,rel/3);
+ const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=clamp((e.cut||8000)*2.5,300,16000);fl.Q.value=.5;
+ src.connect(fl);fl.connect(env);outTo(env,clamp(e.pan+z.pan/500,-1,1),V,e);
+ src.start(t);src.stop(end+rel*1.8+.05);return src;
+}
+function sfNote(V,e,t,pr){
+ const zs=SF.zones(pr),vel=Math.round(e.vel*127);let first=true,hit=0;
+ for(const m of e.m)for(const z of zs){
+  if(m<z.lo||m>z.hi||vel<z.vlo||vel>z.vhi)continue;
+  const s=sfPlay(V,e,t,z,m,e.dur,e.m.length);
+  if(s){hit++;if(first){first=false;s.onended=()=>{active=Math.max(0,active-1)}}}
+ }
+ if(hit)active++;
+}
+function sfDrum(V,e,t,pr){
+ const key={k:36,s:38,h:42}[e.kind],zs=SF.zones(pr),vel=Math.round(e.vel*127);
+ for(const z of zs){if(key<z.lo||key>z.hi||vel<z.vlo||vel>z.vhi)continue;sfPlay(V,e,t,z,key,e.kind==='h'?.25:1.2,1)}
+}
+const GMPOOL={lead:[73,79,71,68,65,56,81,80,29],pad:[92,89,50,52,88,94,95,91],bass:[32,35,33,34,36,38,39],pluck:[46,24,107,108,12,106,25,13,11,14]};
+function autoPreset(V,vi){   /* the picture picks a General MIDI instrument per voice */
+ const ps=SF.presets;
+ if(V.id==='perc'){let k=ps.findIndex(p=>p.bank===128&&p.preset===0);if(k<0)k=ps.findIndex(p=>p.bank===128);return k>=0?k:null}
+ const mel=[];ps.forEach((p,i)=>{if(p.bank!==128)mel.push(i)});if(!mel.length)return null;
+ const h=(SONG?SONG.seed:1)>>>0,jit=((h>>>(vi*5))%3)-1;
+ if(SF.gm&&G){const pool=GMPOOL[V.id],a={lead:clamp((G.contrast+G.edge*4)/1.4),pad:clamp(G.bright),bass:clamp(G.edge*8),pluck:clamp(G.sat*1.4)}[V.id],ix=clamp(Math.round(a*(pool.length-1))+jit,0,pool.length-1);
+  for(let d=0;d<pool.length;d++)for(const q of[ix+d,ix-d]){if(q<0||q>=pool.length)continue;const k=ps.findIndex(p=>p.bank===0&&p.preset===pool[q]);if(k>=0)return k}}
+ return mel[(h+vi*7919)%mel.length];
+}
+function resolveSF(){VOICES.forEach((V,i)=>{SFAUTO[i]=SF?autoPreset(V,i):null})}
+function sfFor(V){   /* which SoundFont preset this voice plays, or null for v1's synth */
+ const s=VSOUND[V.id];if(!SF||s==='synth')return null;
+ if(s==='auto')return SFAUTO[V.i];
+ const[b,p]=s.split(':').map(Number),k=SF.presets.findIndex(x=>x.bank===b&&x.preset===p);return k>=0?k:null;
+}
+const presetName=k=>{const p=SF&&SF.presets[k];return p?(p.bank?p.bank+':':'')+String(p.preset).padStart(3,'0')+' '+p.name.replace(/[<&]/g,''):''};
+function loadSF(file){
+ hud('Reading SoundFont…');const fr=new FileReader();
+ fr.onerror=()=>hud('Could not read that file');
+ fr.onload=()=>{try{SF=parseSF2(fr.result);SF.name=file.name;VOICES.forEach(V=>VSOUND[V.id]='auto');resolveSF();sfLabel();renderPane();hud('SoundFont: '+SF.presets.length+' presets · every voice set to Auto (the image picks the instrument)')}
+  catch(err){SF=null;resolveSF();sfLabel();hud('SoundFont error: '+err.message)}};
+ fr.readAsArrayBuffer(file);
+}
+function sfLabel(){const b=$('sfb');b.textContent=SF?'SF2 ✓':'SF2';b.classList.toggle('on',!!SF)}
+/* one voice's own tab: mute, level, instrument */
+let OPENV=null;
+function voicePane(V){   /* a voice's own section, opened by tapping its name */
+ const sk=sfFor(V),cur=VSOUND[V.id],o=[],opt=(v,l)=>o.push(`<option value="${v}"${cur===v?' selected':''}>${l}</option>`);
+ opt('synth',V.id==='perc'?'Synth kit (original)':'Synth (original)');
+ if(SF){opt('auto','Auto · the image picks from the SoundFont');const kit=V.id==='perc';o.push(`<optgroup label="${SF.name.replace(/["<&]/g,'')}">`);SF.presets.forEach((p,i)=>{if((p.bank===128)===kit)opt(p.bank+':'+p.preset,presetName(i))});o.push('</optgroup>')}
+ let h=`<div class="c"><div class="l"><span>Instrument</span><i>${sk!=null?presetName(sk):'synth'}</i></div><select data-snd="${V.id}">${o.join('')}</select></div>`;
+ if(!SF)h+='<div class="hint">Load a SoundFont with SF2 at the top to play this voice on real instruments.</div>';
+ return h;
+}
+$('sfb').addEventListener('click',()=>{$('sf').value='';$('sf').click()});
+$('sf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)loadSF(f)});
+$('pane').addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.snd;if(!id)return;VSOUND[id]=e.target.value;renderPane()});
+function useImage(img,name){
+ const was=PL.on;if(was)stop();
+ IMG=img;FNAME=name;rasterize(img);analyze();buildTrees();decide();PICBUF=null;PICKEY='';
+ FL=[];FLQ.length=0;resolveSF();glowFromImage();applyGlow();layout();renderPane();applyMix();hud();
+ if(was)play();
+}
+function loadFile(f){
+ if(/\.heic$/i.test(f.name||'')||/heic/i.test(f.type||'')){hud('HEIC can’t be read here — use a screenshot or JPG/PNG');return}
+ const url=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{useImage(im,f.name);URL.revokeObjectURL(url)};im.onerror=()=>{hud('Could not read that image');URL.revokeObjectURL(url)};im.src=url;
+}
+function testCard(){   /* a starter picture so Play works straight away */
+ const c=document.createElement('canvas');c.width=480;c.height=320;const x=c.getContext('2d');
+ const sky=x.createLinearGradient(0,0,0,320);sky.addColorStop(0,'#1d1638');sky.addColorStop(.45,'#7a3b5e');sky.addColorStop(.7,'#e08a4c');sky.addColorStop(1,'#f3c66d');x.fillStyle=sky;x.fillRect(0,0,480,320);
+ x.fillStyle='#ffe6a8';x.beginPath();x.arc(330,205,38,0,Math.PI*2);x.fill();
+ for(let i=0;i<70;i++){x.fillStyle=`rgba(255,255,255,${.3+.6*rnd(i*7)})`;x.fillRect(rnd(i*13)*480,rnd(i*29)*110,1.6,1.6)}
+ x.fillStyle='#2a1a2e';x.beginPath();x.moveTo(0,250);for(let i=0;i<=24;i++)x.lineTo(i*20,230-40*Math.sin(i*.55)-18*rnd(i+3));x.lineTo(480,320);x.lineTo(0,320);x.fill();
+ x.fillStyle='#120c16';x.beginPath();x.moveTo(0,290);for(let i=0;i<=16;i++)x.lineTo(i*30,275-22*rnd(i*5+1));x.lineTo(480,320);x.lineTo(0,320);x.fill();
+ x.strokeStyle='rgba(255,220,160,.5)';x.lineWidth=2;for(let i=0;i<6;i++){x.beginPath();x.moveTo(250+i*30,250+i*8);x.lineTo(300+i*34,250+i*8);x.stroke()}
+ return c;
+}
+
+/* ================= MAIN LOOP ================= */
+let lastHud=0;
+function loop(ts){
+ if(OPT.sand&&AC)PLATE.tick(AC.state==='running',false);
+ if(PL.on||FL.length||FLQ.length)drawOv();
+ specDraw();
+ if(ts-lastHud>250){lastHud=ts;if(PL.on||REC.on||HUDMSG)hud()}
+ requestAnimationFrame(loop);
+}
+window.addEventListener('resize',layout);window.addEventListener('orientationchange',()=>setTimeout(layout,250));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&PL.on&&AC.state!=='running')AC.resume().catch(()=>{})});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+layout();useImage(testCard(),'starter');requestAnimationFrame(loop);
 </script>
 </body>
 </html>
